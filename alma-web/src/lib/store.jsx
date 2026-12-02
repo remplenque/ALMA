@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { PRODUCTS, dateKeyOf, generateDaySales, hourNow, lastWeekSales, pastDays, seedVecinos } from "../data/seed.js";
+import { PRODUCTS, STORE, dateKeyOf, generateDaySales, hourNow, lastWeekSales, pastDays, seedVecinos } from "../data/seed.js";
 import { averageDay, dayStats, vecinoBalance } from "./metrics.js";
 import { setVoiceEnabled } from "./voice.js";
 import { round3, uid } from "./format.js";
 import { canonical, findByBarcode } from "./barcode.js";
+import { dataKey } from "./auth.jsx";
 
-const STORAGE_KEY = "alma:v1";
 const VERSION = 1;
 
 function freshState() {
@@ -33,9 +33,10 @@ function withBarcodes(state) {
   return { ...state, products: state.products.map((p) => (p.barcode === undefined && SEED_BARCODES[p.id] ? { ...p, barcode: SEED_BARCODES[p.id] } : p)) };
 }
 
-function loadState() {
+// Cada cuenta guarda su almacén en su propia clave (ver dataKey en auth.jsx).
+function loadState(storageKey) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (!raw) return freshState();
     const saved = withBarcodes(JSON.parse(raw));
     if (saved.version !== VERSION) return freshState();
@@ -175,8 +176,10 @@ function reducer(state, action) {
 const StoreContext = createContext(null);
 const ToastContext = createContext(null);
 
-export function StoreProvider({ children }) {
-  const [state, rawDispatch] = useReducer(reducer, undefined, loadState);
+// Se monta una vez por cuenta (main.jsx le pone key={account.id}): al cambiar de cuenta parte de cero.
+export function StoreProvider({ account, children }) {
+  const storageKey = dataKey(account);
+  const [state, rawDispatch] = useReducer(reducer, storageKey, loadState);
   const stateRef = useRef(state);
   stateRef.current = state;
   // El reducer es puro: aplicarlo también sobre la referencia deja el cambio visible al instante
@@ -188,11 +191,11 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
       /* almacenamiento no disponible: la demo sigue en memoria */
     }
-  }, [state]);
+  }, [state, storageKey]);
 
   useEffect(() => setVoiceEnabled(state.voice), [state.voice]);
 
@@ -250,7 +253,10 @@ export function StoreProvider({ children }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ state, actions, lastWeek, avgDay }), [state, actions, lastWeek, avgDay]);
+  // Nombre del almacén y del dueño de esta cuenta (el horario sigue siendo el de la demo).
+  const store = useMemo(() => ({ ...STORE, ...account.store }), [account.store]);
+
+  const value = useMemo(() => ({ state, actions, lastWeek, avgDay, store }), [state, actions, lastWeek, avgDay, store]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

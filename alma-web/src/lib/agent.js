@@ -300,13 +300,14 @@ function runTool(name, args, ctx, out) {
 
 function buildContext(ctx) {
   const state = ctx.getState();
+  const store = ctx.store || STORE;
   const s = dayStats(state.sales);
   const low = lowStock(state.products);
   const debt = fiadoSummary(state.vecinos);
   const now = new Date();
   return [
-    `Almacén: ${STORE.name} (${STORE.place}). Dueño: ${STORE.owner}.`,
-    `Ahora: ${now.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" })}, ${timeLabel(now.getTime())}. Horario ${STORE.openHour | 0}:30 a ${STORE.closeHour | 0}:30.`,
+    `Almacén: ${store.name}${store.place ? ` (${store.place})` : ""}. Dueño: ${store.owner}.`,
+    `Ahora: ${now.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" })}, ${timeLabel(now.getTime())}. Horario ${store.openHour | 0}:30 a ${store.closeHour | 0}:30.`,
     `Caja del día: ${state.dayOpen ? "abierta" : "cerrada"}.`,
     `Hoy: ${clp(s.total)} en ${s.count} ventas, ganancia limpia ${clp(s.profit)}.`,
     low.length ? `Se está acabando: ${low.map((p) => `${p.name} (quedan ${qtyLabel(p.stock, p.unit)})`).join(", ")}.` : "Stock al día.",
