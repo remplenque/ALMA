@@ -8,6 +8,13 @@ const FIRST_MS = 1500; // la cara se queda quieta mientras entra el logo
 const STEP_MS = 650;
 const EXIT_MS = 550;
 
+// La intro sale una vez por cada carga de la página. Si se acaba de entrar desde el login, ya no hace falta.
+let seen = false;
+export const introSeen = () => seen;
+export function markIntroSeen() {
+  seen = true;
+}
+
 export default function Intro({ onDone }) {
   const [step, setStep] = useState(0);
   const [leaving, setLeaving] = useState(false);

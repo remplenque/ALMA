@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
-import { BellRinging, List, SpeakerHigh, SpeakerSlash, X } from "@phosphor-icons/react";
+import { BellRinging, List, SignOut, SpeakerHigh, SpeakerSlash, UserCircle, X } from "@phosphor-icons/react";
 import AlmaLive from "./AlmaLive.jsx";
 import Push from "./Push.jsx";
-import Intro from "./Intro.jsx";
+import Intro, { introSeen, markIntroSeen } from "./Intro.jsx";
+import Modal from "./Modal.jsx";
 import { AlmaFace, BrandIcon, Logo, preloadFaces } from "./Brand.jsx";
 import { useStore, useToasts } from "../lib/store.jsx";
-import { unlockAudio, useSpeech } from "../lib/voice.js";
-import { STORE } from "../data/seed.js";
+import { useAuth } from "../lib/auth.jsx";
+import { stop, unlockAudio, useSpeech } from "../lib/voice.js";
 
 const NAV = [
   { to: "/", label: "Alma", icon: "face", end: true },
@@ -27,9 +28,45 @@ function useClock() {
   return now;
 }
 
+// Quién tiene la sesión abierta, y la salida para cambiar de cuenta.
+function AccountModal({ open, onClose }) {
+  const { account, logout } = useAuth();
+  const { store } = useStore();
+  const navigate = useNavigate();
+
+  function leave() {
+    stop();
+    onClose();
+    navigate("/", { replace: true });
+    logout();
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} title="Tu cuenta" kicker={account.demo ? "Cuenta demo · datos de ejemplo" : "Cuenta de este equipo"} size="sm">
+      <div className="account-card">
+        <AlmaFace mood="smile" size={84} animate={false} alt="" />
+        <div>
+          <strong className="display">{store.name}</strong>
+          <span>{store.owner}</span>
+          {account.email && <span className="muted small">{account.email}</span>}
+        </div>
+      </div>
+      <p className="muted small account-note">
+        {account.demo
+          ? "La cuenta demo es para mostrar Alma: cualquiera puede entrar y sus datos se pueden reiniciar."
+          : "Los datos de tu almacén se guardan en este equipo, separados de las demás cuentas."}
+      </p>
+      <button className="btn btn-ink btn-block" onClick={leave}>
+        <SignOut size={22} weight="bold" /> Cerrar sesión
+      </button>
+    </Modal>
+  );
+}
+
 function Header({ home }) {
-  const { state, actions } = useStore();
+  const { state, actions, store } = useStore();
   const [open, setOpen] = useState(false);
+  const [account, setAccount] = useState(false);
   const location = useLocation();
   const now = useClock();
 
@@ -57,7 +94,7 @@ function Header({ home }) {
           <Link to="/cierre" className="store-status" title={state.dayOpen ? "Mostrador abierto" : "Día cerrado"}>
             <img src={`/brand/icons/${state.dayOpen ? "open" : "closed"}.webp`} alt={state.dayOpen ? "Abierto" : "Cerrado"} height="30" />
             <span className="store-meta">
-              <strong>{STORE.name}</strong>
+              <strong>{store.name}</strong>
               <span>
                 {now.toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" })} ·{" "}
                 {now.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false })}
@@ -82,6 +119,9 @@ function Header({ home }) {
           >
             {state.voice ? <SpeakerHigh size={22} weight="bold" /> : <SpeakerSlash size={22} weight="bold" />}
           </button>
+          <button className="icon-btn" onClick={() => setAccount(true)} aria-label="Tu cuenta" title={`Cuenta: ${store.name}`}>
+            <UserCircle size={24} weight="bold" />
+          </button>
           {!home && (
             <button className="icon-btn menu-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menú">
               {open ? <X size={24} weight="bold" /> : <List size={24} weight="bold" />}
@@ -89,6 +129,7 @@ function Header({ home }) {
           )}
         </div>
       </div>
+      <AccountModal open={account} onClose={() => setAccount(false)} />
     </header>
   );
 }
@@ -141,12 +182,10 @@ function Toasts() {
   );
 }
 
-let introDone = false; // la intro sale una vez por cada carga de la página
-
 export default function Layout() {
   const { pathname } = useLocation();
   const home = pathname === "/";
-  const [intro, setIntro] = useState(() => home && !introDone);
+  const [intro, setIntro] = useState(() => home && !introSeen());
 
   useEffect(preloadFaces, []);
   useEffect(() => {
@@ -170,7 +209,7 @@ export default function Layout() {
       {intro && (
         <Intro
           onDone={() => {
-            introDone = true;
+            markIntroSeen();
             setIntro(false);
           }}
         />

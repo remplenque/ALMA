@@ -5,19 +5,18 @@ import Modal from "../components/Modal.jsx";
 import { useStore, useToast } from "../lib/store.jsx";
 import { fiadoSummary, lastMovement, oldestDebtDays, vecinoBalance } from "../lib/metrics.js";
 import { clp, relativeDay } from "../lib/format.js";
-import { STORE } from "../data/seed.js";
 
 function money(v) {
   return Number(String(v).replace(/\D/g, "")) || 0;
 }
 
-function waLink(v, balance) {
-  const text = `Hola ${v.name}, ¿cómo está? Le escribo del ${STORE.name}. Le recuerdo con cariño que en el cuaderno quedan ${clp(balance)} pendientes. Pase cuando pueda. ¡Saludos!`;
+function waLink(v, balance, storeName) {
+  const text = `Hola ${v.name}, ¿cómo está? Le escribo del ${storeName}. Le recuerdo con cariño que en el cuaderno quedan ${clp(balance)} pendientes. Pase cuando pueda. ¡Saludos!`;
   return `https://wa.me/${v.phone}?text=${encodeURIComponent(text)}`;
 }
 
 function VecinoDetail({ v }) {
-  const { actions } = useStore();
+  const { actions, store } = useStore();
   const toast = useToast();
   const [mode, setMode] = useState("fiado");
   const [amount, setAmount] = useState("");
@@ -92,7 +91,7 @@ function VecinoDetail({ v }) {
             </button>
           )}
           {balance > 0 && v.phone && (
-            <a className="btn btn-ink" href={waLink(v, balance)} target="_blank" rel="noreferrer">
+            <a className="btn btn-ink" href={waLink(v, balance, store.name)} target="_blank" rel="noreferrer">
               <WhatsappLogo size={20} weight="bold" /> Recordar
             </a>
           )}

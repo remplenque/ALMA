@@ -27,6 +27,14 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
     if (intro) { await intro.click(); await page.waitForSelector('.intro', { state: 'detached' }); }
   };
 
+  // ---------- Login: sin sesión solo se ve el login; la cuenta demo entra sin contraseña ----------
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  const gated = await page.evaluate(() => ({ login: !!document.querySelector('.login'), app: !!document.querySelector('.face-btn, .intro') }));
+  ok('Login: sin sesión se muestra el login y no la app', gated.login && !gated.app);
+  await page.click('text=Entrar con la cuenta demo');
+  const inDemo = await page.waitForSelector('.face-btn', { timeout: 5000 }).then(() => true).catch(() => false);
+  ok('Login: botón "cuenta demo" entra directo, sin la intro', inDemo && !(await page.$('.intro')) && !(await page.$('.login')));
+
   // ---------- Intro: logo animado de Alma; al tocarlo se entra a hablarle ----------
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   const word = !!(await page.$('.intro .intro-word[src*="wordmark"]'));
@@ -232,11 +240,64 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   ok('Marca: logo oficial en el encabezado', brand.logo);
   console.log(`INFO  gradientes en CSS: ${brand.gradients} (fondos decorativos, no detrás del logo)`);
 
+  // ---------- Cuentas: cada almacén con sus datos, separado de la demo ----------
+  const logout = async () => {
+    await page.click('[aria-label="Tu cuenta"]');
+    await page.click('dialog[open] >> text=Cerrar sesión');
+    return page.waitForSelector('.login', { timeout: 5000 }).then(() => true).catch(() => false);
+  };
+  await page.goto(BASE + '/hoy', { waitUntil: 'networkidle' });
+  ok('Cuentas: "Tu cuenta → Cerrar sesión" vuelve al login', await logout());
+  const email = `prueba${Date.now()}@alma.cl`;
+  await page.click('.login-tabs >> text=Crear cuenta');
+  await page.fill('input[autocomplete="organization"]', 'Almacén La Prueba');
+  await page.fill('input[autocomplete="given-name"]', 'Rosa');
+  await page.fill('input[type="email"]', email);
+  await page.fill('input[type="password"]', 'clave123');
+  await page.click('.login-card button[type="submit"]');
+  await page.waitForSelector('.site-header', { timeout: 8000 }).catch(() => {});
+  const created = await page.evaluate(() => {
+    const id = JSON.parse(localStorage.getItem('alma:session:v1'))?.accountId;
+    const acc = JSON.parse(localStorage.getItem('alma:accounts:v1') || '[]').find(a => a.id === id);
+    return { name: document.querySelector('.store-meta strong')?.innerText, id, plain: JSON.stringify(acc || {}).includes('clave123'), hasData: !!localStorage.getItem('alma:v1:' + id) };
+  });
+  ok('Cuentas: crear cuenta entra con el nombre de su almacén', created.name === 'Almacén La Prueba', created.name);
+  ok('Cuentas: datos guardados aparte de la demo, sin la contraseña en texto plano', created.hasData && !created.plain && created.id !== 'demo');
+  await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
+  const demoCart = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).cart.length);
+  await page.click('.product-tile:has-text("Coca-Cola 350 ml")');
+  await page.waitForTimeout(200);
+  const ownCart = await page.evaluate((id) => JSON.parse(localStorage.getItem('alma:v1:' + id)).cart.length, created.id);
+  await logout();
+  await page.fill('input[type="email"]', email);
+  await page.fill('input[type="password"]', 'otra-clave');
+  await page.click('.login-card button[type="submit"]');
+  ok('Cuentas: contraseña equivocada no entra', await page.waitForSelector('.login-error', { timeout: 8000 }).then(() => true).catch(() => false));
+  await page.fill('input[type="password"]', 'clave123');
+  await page.click('.login-card button[type="submit"]');
+  const back = await page.waitForSelector('.site-header', { timeout: 8000 }).then(() => page.$eval('.store-meta strong', e => e.innerText)).catch(() => null);
+  ok('Cuentas: con la contraseña correcta vuelve a su almacén', back === 'Almacén La Prueba', back);
+  await logout();
+  await page.click('text=Entrar con la cuenta demo');
+  await page.waitForSelector('.site-header');
+  const demo = await page.evaluate(() => ({ name: document.querySelector('.store-meta strong')?.innerText, cart: JSON.parse(localStorage.getItem('alma:v1')).cart.length }));
+  ok('Cuentas: la demo conserva lo suyo, sin mezclarse con la otra cuenta', demo.name === 'Almacén Don Mario' && ownCart === 1 && demo.cart === demoCart, `${demo.name}; boleta de la otra cuenta ${ownCart}, boleta demo ${demoCart} → ${demo.cart}`);
+
   // ---------- Responsive: sin scroll horizontal ----------
   const routes = ['/', '/vender', '/inventario', '/fiados', '/hoy', '/cierre'];
+  const loginFits = async () => {
+    await page.evaluate(() => localStorage.removeItem('alma:session:v1'));
+    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await page.click('text=Entrar con la cuenta demo');
+    await page.waitForSelector('.site-header');
+    return sw;
+  };
   for (const [w, h, name] of [[1366, 1024, 'iPad 13" horizontal'], [1024, 1366, 'iPad vertical'], [390, 844, 'celular']]) {
     await page.setViewportSize({ width: w, height: h });
     const bad = [];
+    const lw = await loginFits();
+    if (lw > 1) bad.push(`login(+${lw}px)`);
     for (const r of routes) { await page.goto(BASE + r, { waitUntil: 'networkidle' }); const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (sw > 1) bad.push(`${r}(+${sw}px)`); }
     ok(`Responsive ${name}: sin desborde`, bad.length === 0, bad.join(' '));
   }

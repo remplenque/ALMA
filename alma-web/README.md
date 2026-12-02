@@ -27,6 +27,7 @@ Para publicarlo: `npm run build` genera `dist/`. En Vercel basta con importar la
 
 | Función | Dónde |
 | --- | --- |
+| Login con varias cuentas (cada almacén con sus datos) y botón "Entrar con la cuenta demo" sin contraseña | `src/pages/Login.jsx`, `src/lib/auth.jsx` |
 | Intro al abrir la página: el logo de Alma animado (la cara cambia de gesto); al tocarlo se entra a hablarle | `src/components/Intro.jsx` |
 | Pantalla de inicio con la cara de Alma: se le habla tocándola, o se abren sus funciones | `/` |
 | Voz de Alma con boca animada que se mueve al hablar | `src/lib/voice.js`, `src/components/AlmaLive.jsx` |
@@ -39,6 +40,17 @@ Para publicarlo: `npm run build` genera `dist/`. En Vercel basta con importar la
 | Resumen del día y cierre con arqueo, comparación con un día promedio y consejo para mañana | `/hoy`, `/cierre` |
 
 Los datos son de ejemplo y se guardan en el navegador. "Ver funciones → Reiniciar datos" vuelve a empezar, y la campana del encabezado ("Simular notificación", en todas las pantallas) muestra un aviso con voz por cada toque (pan, arroz, fiado y vuelve a empezar). Los avisos nunca salen solos, y si Alma está escuchando o hablando, esperan a que termine.
+
+## Cuentas
+
+Al abrir Alma sin sesión aparece el login. Hay dos caminos:
+
+- **Entrar con la cuenta demo:** sin contraseña. Es el "Almacén Don Mario" con los datos de ejemplo de siempre (los mismos que había antes del login, en `alma:v1`).
+- **Crear cuenta:** nombre del almacén, nombre del dueño, correo y contraseña (mínimo 6). Alma saluda con ese nombre y el almacén aparece en el encabezado, la boleta, los recordatorios de WhatsApp y el contexto del chat. Cada cuenta nueva parte con su propia copia de los datos de ejemplo y desde ahí todo lo que haga queda separado (`alma:v1:<id-de-la-cuenta>`).
+
+El botón de la persona en el encabezado ("Tu cuenta") muestra la cuenta abierta y permite **cerrar sesión** para cambiar de almacén. La sesión queda abierta al recargar.
+
+> Por ahora las cuentas viven **solo en ese equipo** (navegador). La contraseña se guarda cifrada con PBKDF2, pero no es seguridad real: quien tenga el equipo puede ver los datos desde las herramientas del navegador. Para cuentas que funcionen desde cualquier equipo hay que cambiar `src/lib/auth.jsx` por un servidor (por ejemplo Supabase); el resto de la app solo usa `useAuth()`. Crear cuentas con contraseña exige https o `localhost`; la cuenta demo funciona siempre.
 
 ## Cerebro de Alma (chat con IA)
 

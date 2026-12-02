@@ -7,7 +7,6 @@ import { useStore, useToast } from "../lib/store.jsx";
 import { buildContext, perLuca, salesLine } from "../lib/alma.js";
 import { RESERVE_RATE, dayStats, suggestedOrder } from "../lib/metrics.js";
 import { clp, greeting, itemLabel, pct, qtyLabel, timeLabel } from "../lib/format.js";
-import { STORE } from "../data/seed.js";
 
 const METHOD_LABEL = { efectivo: "Efectivo", debito: "Débito", fiado: "Fiado" };
 
@@ -40,7 +39,7 @@ function ClosedDay() {
 }
 
 export default function Hoy() {
-  const { state, actions, lastWeek } = useStore();
+  const { state, actions, lastWeek, store } = useStore();
   const toast = useToast();
   const ctx = useMemo(() => buildContext({ state, lastWeek }), [state, lastWeek]);
   const lw = useMemo(() => dayStats(lastWeek), [lastWeek]);
@@ -129,7 +128,7 @@ export default function Hoy() {
         </div>
         <div className="hoy-hero-copy">
           <p className="script hello">
-            {greeting()}, {STORE.owner}
+            {greeting()}, {store.owner}
           </p>
           <h1 className="display hoy-title">{headline}</h1>
           <p className="lead">

@@ -7,7 +7,6 @@ import { useStore } from "../lib/store.jsx";
 import { SUGGESTED_QUESTIONS, answer, buildContext, welcome } from "../lib/alma.js";
 import { askAlma } from "../lib/agent.js";
 import { say, stop, unlockAudio, useListener, useSpeech } from "../lib/voice.js";
-import { STORE } from "../data/seed.js";
 
 export const FUNCTIONS = [
   { to: "/vender", icon: "register", title: "Vender", text: "Cobrar, escanear y dictar pedidos" },
@@ -57,14 +56,14 @@ export function FunctionsSheet({ open, onClose }) {
 }
 
 export default function Inicio() {
-  const { state, actions, lastWeek, avgDay } = useStore();
+  const { state, actions, lastWeek, avgDay, store } = useStore();
   const navigate = useNavigate();
   const ctx = useMemo(() => buildContext({ state, lastWeek }), [state, lastWeek]);
   const ctxRef = useRef(ctx);
   ctxRef.current = ctx;
   const speech = useSpeech();
 
-  const [bubble, setBubble] = useState(() => ({ text: welcome(ctx, STORE.owner), mood: "smile", link: null }));
+  const [bubble, setBubble] = useState(() => ({ text: welcome(ctx, store.owner), mood: "smile", link: null }));
   const [heard, setHeard] = useState("");
   const [thinking, setThinking] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -87,7 +86,7 @@ export default function Inicio() {
 
     let res = null;
     try {
-      res = await askAlma(q, history.current, { getState: actions.getState, actions, lastWeek, avgDay });
+      res = await askAlma(q, history.current, { getState: actions.getState, actions, lastWeek, avgDay, store });
     } catch (e) {
       console.warn("Alma: chat no disponible, uso el cerebro local.", e.message);
     }

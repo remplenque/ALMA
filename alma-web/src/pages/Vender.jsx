@@ -12,7 +12,7 @@ import { say, useListener } from "../lib/voice.js";
 import { dayStats, vecinoBalance } from "../lib/metrics.js";
 import { clp, kgInput, parseKg, qtyLabel, round3 } from "../lib/format.js";
 import Modal from "../components/Modal.jsx";
-import { CATEGORIES, STORE } from "../data/seed.js";
+import { CATEGORIES } from "../data/seed.js";
 
 const EXAMPLES = ["dos cocas y un kilo de marraqueta", "medio kilo de hallulla, una leche y tres super 8", "un aceite y dos fideos"];
 const CASH_NOTES = [1000, 2000, 5000, 10000, 20000];
@@ -243,7 +243,7 @@ function WeightField({ p, qty }) {
 }
 
 function Ticket() {
-  const { state, actions } = useStore();
+  const { state, actions, store } = useStore();
   const toast = useToast();
   const [method, setMethod] = useState("efectivo");
   const [paid, setPaid] = useState("");
@@ -284,7 +284,7 @@ function Ticket() {
           <div>
             <h2 className="display">Boleta</h2>
             <span className="muted small">
-              {STORE.name} · {new Date().toLocaleDateString("es-CL")}
+              {store.name} · {new Date().toLocaleDateString("es-CL")}
             </span>
           </div>
           {lines.length > 0 && (

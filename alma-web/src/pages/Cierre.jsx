@@ -8,14 +8,13 @@ import { useStore, useToast } from "../lib/store.jsx";
 import { RESERVE_RATE, dayStats, lowStock, peakHour, suggestedOrder } from "../lib/metrics.js";
 import { clp, pct, qtyLabel } from "../lib/format.js";
 import { perLuca } from "../lib/alma.js";
-import { STORE } from "../data/seed.js";
 
 function money(v) {
   return Number(String(v).replace(/\D/g, "")) || 0;
 }
 
 function OpenDay() {
-  const { state, actions } = useStore();
+  const { state, actions, store } = useStore();
   const toast = useToast();
   const [cash, setCash] = useState(String(state.openingCash));
   const last = state.lastClose || state.history[0];
@@ -26,7 +25,7 @@ function OpenDay() {
       <section className="card closed-hero">
         <img src="/brand/icons/closed.webp" alt="" width="160" />
         <div>
-          <SectionTitle as="h1" title={`¡Buen trabajo, ${STORE.owner}!`} kicker="El día quedó cerrado y guardado" size="lg" />
+          <SectionTitle as="h1" title={`¡Buen trabajo, ${store.owner}!`} kicker="El día quedó cerrado y guardado" size="lg" />
           {last && (
             <div className="closed-summary">
               <div>
