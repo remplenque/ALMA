@@ -53,7 +53,7 @@ function AccountModal({ open, onClose }) {
       </div>
       <p className="muted small account-note">
         {account.demo
-          ? "La cuenta demo es para mostrar Alma: cualquiera puede entrar y sus datos se pueden reiniciar."
+          ? "La cuenta demo es para mostrar Alma. Si cierras la sesión, para volver a entrar necesitas una cuenta."
           : "Los datos de tu almacén se guardan en este equipo, separados de las demás cuentas."}
       </p>
       <button className="btn btn-ink btn-block" onClick={leave}>

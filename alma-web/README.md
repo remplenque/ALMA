@@ -46,7 +46,7 @@ El Worker sirve las rutas de React y procesa `/api/chat` y `/api/tts`. Sin clave
 
 | Función | Dónde |
 | --- | --- |
-| Login con varias cuentas (cada almacén con sus datos) y botón "Entrar con la cuenta demo" sin contraseña | `src/pages/Login.jsx`, `src/lib/auth.jsx` |
+| Login con varias cuentas (cada almacén con sus datos) | `src/pages/Login.jsx`, `src/lib/auth.jsx` |
 | Intro al abrir la página: el logo de Alma animado (la cara cambia de gesto); al tocarlo se entra a hablarle | `src/components/Intro.jsx` |
 | Pantalla de inicio con la cara de Alma: se le habla tocándola, o se abren sus funciones | `/` |
 | Voz de Alma con boca animada que se mueve al hablar | `src/lib/voice.js`, `src/components/AlmaLive.jsx` |
@@ -64,12 +64,12 @@ Los datos son de ejemplo y se guardan en el navegador. "Ver funciones → Reinic
 
 Sin sesión, la portada está en `/`, el acceso en `/login` y el registro en `/login?modo=crear`. Con sesión, `/` abre el mostrador.
 
-- **Entrar con la cuenta demo:** sin contraseña. Es el "Almacén Don Mario" con los datos de ejemplo de siempre (los mismos que había antes del login, en `alma:v1`).
+- **Demo:** no se ofrece en la portada ni en el login; se pide a contacto@soyalma.cl y se muestra en vivo. Para mostrarla, crea una cuenta: parte con los datos de ejemplo. Los equipos que ya tenían abierta la cuenta demo ("Almacén Don Mario", en `alma:v1`) la conservan hasta cerrar sesión.
 - **Crear cuenta:** nombre del almacén, nombre del dueño, correo y contraseña (mínimo 6). Alma saluda con ese nombre y el almacén aparece en el encabezado, la boleta, los recordatorios de WhatsApp y el contexto del chat. Cada cuenta nueva parte con su propia copia de los datos de ejemplo y desde ahí todo lo que haga queda separado (`alma:v1:<id-de-la-cuenta>`).
 
 El botón de la persona en el encabezado ("Tu cuenta") muestra la cuenta abierta y permite **cerrar sesión** para cambiar de almacén. La sesión queda abierta al recargar.
 
-> Por ahora las cuentas viven **solo en ese equipo** (navegador). La contraseña se guarda cifrada con PBKDF2, pero no es seguridad real: quien tenga el equipo puede ver los datos desde las herramientas del navegador. Para cuentas que funcionen desde cualquier equipo hay que cambiar `src/lib/auth.jsx` por un servidor (por ejemplo Supabase); el resto de la app solo usa `useAuth()`. Crear cuentas con contraseña exige https o `localhost`; la cuenta demo funciona siempre.
+> Por ahora las cuentas viven **solo en ese equipo** (navegador). La contraseña se guarda cifrada con PBKDF2, pero no es seguridad real: quien tenga el equipo puede ver los datos desde las herramientas del navegador. Para cuentas que funcionen desde cualquier equipo hay que cambiar `src/lib/auth.jsx` por un servidor (por ejemplo Supabase); el resto de la app solo usa `useAuth()`. Crear cuentas con contraseña exige https o `localhost`.
 
 ## Cerebro de Alma (chat con IA)
 

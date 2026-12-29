@@ -55,10 +55,10 @@ try {
   assert.ok(mails.every((href) => href.startsWith("mailto:contacto@soyalma.cl?")));
   assert.doesNotMatch(await page.innerText(".landing"), /probar demo/i);
   await page.click('.landing header a[href="/login"]');
-  await page.click("text=Entrar con la cuenta demo");
-  await page.waitForSelector(".face-btn");
+  await page.waitForSelector(".login");
+  assert.doesNotMatch(await page.innerText(".login"), /demo/i);
   assert.deepEqual(errors, []);
-  console.log("PASS Registro, persistencia, cierre, rechazo de clave incorrecta, reingreso y demo");
+  console.log("PASS Registro, persistencia, cierre, rechazo de clave incorrecta, reingreso y sin acceso a la demo");
 } finally {
   await browser.close();
 }

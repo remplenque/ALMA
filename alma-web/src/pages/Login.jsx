@@ -1,17 +1,17 @@
 import { Link, useSearchParams } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Eye, EyeSlash, Play, SignIn, Storefront } from "@phosphor-icons/react";
+import { ArrowRight, Eye, EyeSlash, SignIn, Storefront } from "@phosphor-icons/react";
 import { AlmaFace, Logo } from "../components/Brand.jsx";
 import { Mario, Totem, useTalk } from "../components/Tienda.jsx";
 import { markIntroSeen } from "../components/Intro.jsx";
-import { DEMO_ACCOUNT, MIN_PASSWORD, useAuth } from "../lib/auth.jsx";
+import { MIN_PASSWORD, useAuth } from "../lib/auth.jsx";
 import { unlockAudio } from "../lib/voice.js";
 
 const EMPTY = { storeName: "", owner: "", email: "", password: "" };
 
-// Entrada a Alma: cada almacén tiene su cuenta. La cuenta demo entra sin contraseña.
+// Entrada a Alma: cada almacén tiene su cuenta.
 export default function Login() {
-  const { accounts, login, loginDemo, register } = useAuth();
+  const { accounts, login, register } = useAuth();
   const [params, setParams] = useSearchParams();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
@@ -174,28 +174,6 @@ export default function Login() {
             {busy ? "Un momentito…" : creating ? "Crear mi cuenta" : "Entrar"}
           </button>
         </form>
-
-        {!creating && (
-          <>
-            <div className="login-or" role="separator">
-              <span>o</span>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-ink btn-lg btn-block login-demo"
-              onClick={() => {
-                ready();
-                loginDemo();
-              }}
-            >
-              <Play size={20} weight="fill" /> Entrar con la cuenta demo
-            </button>
-            <p className="muted small center login-demo-note">
-              Sin contraseña: {DEMO_ACCOUNT.store.name}, con datos de ejemplo.
-            </p>
-          </>
-        )}
 
         <p className="muted small login-privacy">Tus datos quedan solo en este navegador. Si borras los datos del sitio, perderás la cuenta y el almacén.</p>
       </section>

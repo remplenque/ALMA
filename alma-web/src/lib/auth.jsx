@@ -10,7 +10,8 @@ const SESSION_KEY = "alma:session:v1";
 const ITERATIONS = 150000;
 export const MIN_PASSWORD = 6;
 
-// La cuenta demo entra sin contraseña y usa los datos de ejemplo de siempre (clave "alma:v1").
+// La cuenta demo ya no se ofrece en el login: queda para los equipos que la tienen abierta
+// y para las pruebas. Usa los datos de ejemplo de siempre (clave "alma:v1").
 export const DEMO_ACCOUNT = Object.freeze({
   id: "demo",
   demo: true,
@@ -61,7 +62,7 @@ const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
 async function hashPassword(password, salt) {
   if (!globalThis.crypto?.subtle) {
-    throw new Error("Para usar cuentas con contraseña, abre Alma con https (o en este mismo computador). La cuenta demo sí funciona.");
+    throw new Error("Para usar cuentas con contraseña, abre Alma con https (o en este mismo computador).");
   }
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITERATIONS }, key, 256);
@@ -79,8 +80,6 @@ export function AuthProvider({ children }) {
     setAccount(acc);
     return acc;
   }, []);
-
-  const loginDemo = useCallback(() => enter(DEMO_ACCOUNT), [enter]);
 
   const login = useCallback(
     async (email, password) => {
@@ -129,7 +128,7 @@ export function AuthProvider({ children }) {
     setAccount(null);
   }, []);
 
-  const value = useMemo(() => ({ account, accounts, login, loginDemo, register, logout }), [account, accounts, login, loginDemo, register, logout]);
+  const value = useMemo(() => ({ account, accounts, login, register, logout }), [account, accounts, login, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

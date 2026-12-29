@@ -27,15 +27,21 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
     if (intro) { await intro.click(); await page.waitForSelector('.intro', { state: 'detached' }); }
   };
 
-  // ---------- Login: sin sesión solo se ve el login; la cuenta demo entra sin contraseña ----------
+  // La cuenta demo no se ofrece en el login: las pruebas abren su sesión directo.
+  const enterDemo = async () => {
+    await page.evaluate(() => localStorage.setItem('alma:session:v1', JSON.stringify({ accountId: 'demo' })));
+    await page.goto(BASE + '/hoy', { waitUntil: 'networkidle' });
+    return page.waitForSelector('.site-header', { timeout: 5000 }).then(() => true).catch(() => false);
+  };
+
+  // ---------- Login: sin sesión solo se ve el login, y no ofrece la demo ----------
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   ok('Portada pública', await page.isVisible('.landing h1'));
   await page.click('.landing header a[href="/login"]');
   const gated = await page.evaluate(() => ({ login: !!document.querySelector('.login'), app: !!document.querySelector('.face-btn, .intro') }));
   ok('Login: sin sesión se muestra el login y no la app', gated.login && !gated.app);
-  await page.click('text=Entrar con la cuenta demo');
-  const inDemo = await page.waitForSelector('.face-btn', { timeout: 5000 }).then(() => true).catch(() => false);
-  ok('Login: botón "cuenta demo" entra directo, sin la intro', inDemo && !(await page.$('.intro')) && !(await page.$('.login')));
+  ok('Login: no ofrece entrar a la demo', !/demo/i.test(await page.innerText('.login')));
+  ok('Con la sesión abierta se entra directo a la app', await enterDemo() && !(await page.$('.login')));
 
   // ---------- Intro: logo animado de Alma; al tocarlo se entra a hablarle ----------
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
@@ -281,8 +287,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   const back = await page.waitForSelector('.site-header', { timeout: 8000 }).then(() => page.$eval('.store-meta strong', e => e.innerText)).catch(() => null);
   ok('Cuentas: con la contraseña correcta vuelve a su almacén', back === 'Almacén La Prueba', back);
   await logout();
-  await page.click('text=Entrar con la cuenta demo');
-  await page.waitForSelector('.site-header');
+  await enterDemo();
   const demo = await page.evaluate(() => ({ name: document.querySelector('.store-meta strong')?.innerText, cart: JSON.parse(localStorage.getItem('alma:v1')).cart.length }));
   ok('Cuentas: la demo conserva lo suyo, sin mezclarse con la otra cuenta', demo.name === 'Almacén Don Mario' && ownCart === 1 && demo.cart === demoCart, `${demo.name}; boleta de la otra cuenta ${ownCart}, boleta demo ${demoCart} → ${demo.cart}`);
 
@@ -292,8 +297,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
     await page.evaluate(() => localStorage.removeItem('alma:session:v1'));
     await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    await page.click('text=Entrar con la cuenta demo');
-    await page.waitForSelector('.site-header');
+    await enterDemo();
     return sw;
   };
   for (const [w, h, name] of [[1366, 1024, 'iPad 13" horizontal'], [1024, 1366, 'iPad vertical'], [390, 844, 'celular']]) {

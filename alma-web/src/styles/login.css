@@ -1,4 +1,4 @@
-/* Login: la misma tienda de la portada. Cada almacén con su cuenta, y la demo a un toque. */
+/* Login: la misma tienda de la portada. Cada almacén con su cuenta. */
 
 .login {
   --edge: max(var(--gutter), (100vw - 1180px) / 2);
@@ -119,9 +119,6 @@
   color: var(--pink-ink);
   font-weight: 800;
 }
-.login-or { display: flex; align-items: center; gap: 14px; color: var(--ink-mute); font-weight: 900; }
-.login-or::before, .login-or::after { content: ""; flex: 1; height: 2px; background: var(--line); }
-.login-demo-note { margin: -6px 0 0; }
 .login-privacy { margin: 0; padding-top: 14px; border-top: 2px dashed var(--line); text-align: center; text-wrap: balance; }
 
 /* Sin espacio para la tienda completa, Alma se asoma por encima del formulario */
