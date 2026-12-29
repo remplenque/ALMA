@@ -13,6 +13,7 @@ import Cierre from "./pages/Cierre.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Login from "./pages/Login.jsx";
 import Landing from "./pages/Landing.jsx";
+import { Privacy, Terms } from "./pages/Legal.jsx";
 import "@fontsource/anton/latin.css";
 import "@fontsource-variable/nunito/index.css";
 import "@fontsource/yellowtail/latin.css";
@@ -21,8 +22,11 @@ import "./styles/pages.css";
 import "./styles/tienda.css";
 import "./styles/landing.css";
 import "./styles/login.css";
+import "./styles/legal.css";
 
 const router = createBrowserRouter([
+  { path: "/privacidad", element: <Privacy /> },
+  { path: "/terminos", element: <Terms /> },
   {
     element: <Access />,
     children: [

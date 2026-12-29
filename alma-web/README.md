@@ -25,20 +25,17 @@ Para publicarlo: `npm run build` genera `dist/`. En Vercel basta con importar la
 
 ## Publicar con Cloudflare Workers
 
-Desde `alma-web` con Node 24 y las dependencias instaladas, ejecuta `npm run cf:dev`. Wrangler sirve la compilación y los dos endpoints con el runtime local de Workers. Para verificar el acceso en otra terminal de este entorno:
+El plan completo, de principio a fin, está en **[CLOUDFLARE.md](CLOUDFLARE.md)**: claves, límites, dominio, pruebas y cómo volver atrás. Para probarlo en local con el motor de Workers: `npm run cf:dev` (http://localhost:8787).
 
-```bash
-BASE_URL=http://localhost:8787 CHROME_PATH=/usr/bin/chromium npm run test:acceso
-```
+## Protección de `/api/chat` y `/api/tts`
 
-Para la validación completa usa el servidor de desarrollo de Vite. La suite `npm run validar` importa módulos de `/src` que no se distribuyen en producción.
+Las dos rutas son públicas y gastan crédito, porque todavía no hay cuentas en el servidor. `api/_guard.js` acepta solo solicitudes del propio sitio, limita el tamaño y permite 30 consultas por minuto y 400 al día por visitante en cada ruta. El servidor fija el modelo, las instrucciones y las herramientas (`src/lib/tools.js`), y no cuenta hacia afuera los errores del proveedor. Si se llega al límite, Alma sigue con su cerebro local y la voz del dispositivo.
 
-1. Comprueba el nombre del Worker en `wrangler.jsonc` antes de publicar. Si ya existe un Worker llamado `alma-web`, la publicación lo actualizará.
-2. Ejecuta `npx wrangler login` en un equipo autorizado y confirma la cuenta con `npx wrangler whoami`. Ejecuta `npm run deploy` para compilar y publicar.
-3. En Workers & Pages, abre el Worker, entra en Settings → Domains & Routes → Add → Custom Domain e indica el dominio administrado por Cloudflare. Revisa los registros DNS existentes antes de sustituir un sitio activo.
-4. Espera a que HTTPS esté activo. Repite la prueba de acceso con el origen HTTPS definitivo como `BASE_URL`. Comprueba los permisos de cámara y micrófono en el dispositivo de destino.
+El conteo vive en la memoria de cada instancia, así que no es un tope exacto: **pon siempre un límite de gasto en OpenRouter y en el proveedor de voz.** En Cloudflare se suma el límite de `wrangler.jsonc`.
 
-El Worker sirve las rutas de React y procesa `/api/chat` y `/api/tts`. Sin claves devuelve 501 y Alma usa las alternativas locales. Antes de activar proveedores de pago, protege esas rutas con autenticación de servidor y límites de uso. La comprobación de origen por sí sola no evita el abuso. Guarda las claves como secretos del Worker, nunca en variables VITE ni en Git.
+Las cabeceras de seguridad están en `vercel.json` (Vercel) y `public/_headers` (Cloudflare), y tienen que ser iguales. Si la app empieza a usar otro dominio externo, agrégalo a la `Content-Security-Policy` de ambos. `npm run test:seguridad` revisa todo esto sin gastar crédito.
+
+`/privacidad` y `/terminos` (`src/pages/Legal.jsx`) describen a dónde van los datos hoy. Si cambia un proveedor, hay que actualizarlas.
 
 **Alcance del piloto local.** El registro y los datos viven en el navegador y el origen exacto (protocolo, dominio y puerto). No se trasladan desde Vercel a otro dominio. Borrar datos del sitio elimina cuentas y ventas. Cualquier persona con acceso al perfil del navegador puede leer o alterar el almacenamiento. Usa datos de prueba hasta incorporar autenticación, autorización, copias de seguridad y persistencia de servidor.
 

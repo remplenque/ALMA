@@ -1,0 +1,30 @@
+/* Privacidad y términos: texto largo, para leer. */
+
+.legal { max-width: 860px; margin: 0 auto; padding: 24px var(--gutter) 80px; }
+.legal header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-bottom: 20px; border-bottom: 3px solid var(--ink); }
+.legal header img { display: block; width: auto; height: 72px; }
+.legal nav { display: flex; gap: 22px; }
+.legal nav a { padding: 8px 0; font-weight: 850; }
+.legal nav a[href="/privacidad"], .legal nav a[href="/terminos"] { text-decoration: none; }
+.legal nav a:hover { text-decoration: underline 3px var(--pink); text-underline-offset: 6px; }
+.legal h1 { margin: 44px 0 6px; font-size: clamp(38px, 6vw, 60px); line-height: 1.05; }
+.legal h2 { margin: 38px 0 8px; font-size: 24px; font-weight: 900; line-height: 1.2; text-wrap: balance; }
+.legal article p { max-width: 68ch; margin: 0 0 14px; font-size: 18px; line-height: 1.6; }
+.legal article a { font-weight: 800; text-decoration: underline 2px var(--pink); text-underline-offset: 3px; }
+.legal-table { overflow-x: auto; margin: 16px 0 20px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; }
+.legal table { width: 100%; border-collapse: collapse; }
+.legal th, .legal td { padding: 14px 16px; text-align: left; vertical-align: top; line-height: 1.45; }
+.legal th { background: var(--ink); color: #fff; }
+.legal tr + tr td { border-top: 2px solid var(--line); }
+.legal td:first-child { font-weight: 850; }
+.login-privacy a, .account-note a { color: var(--ink); font-weight: 800; text-decoration: underline 2px var(--pink); text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .legal thead { display: none; }
+  .legal tr, .legal td { display: block; }
+  .legal td { padding: 4px 16px; border: 0; }
+  .legal tr { padding: 12px 0; }
+  .legal tr + tr { border-top: 2px solid var(--line); }
+  .legal tr + tr td { border: 0; }
+  .legal td:last-child::before { content: "Lo recibe: "; font-weight: 850; }
+}

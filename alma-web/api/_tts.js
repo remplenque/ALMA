@@ -5,7 +5,10 @@
 //   3. OpenAI        (OPENAI_API_KEY) → gpt-4o-mini-tts con instrucciones de tono
 // Si ninguno está configurado responde 501 y el navegador usa su propia voz.
 
+import { createLimiter, serve } from "./_guard.js";
+
 const MAX_CHARS = 900;
+const TIMEOUT_MS = 30_000; // incluye el envío del audio completo
 
 const TONE =
   "Eres Alma, una mujer chilena cálida y cercana que trabaja codo a codo con el dueño de un almacén de barrio. " +
@@ -35,6 +38,7 @@ async function azure(text, env, mood = MOODS.smile) {
   const ssml = `<speak version="1.0" xml:lang="es-CL"><voice name="${voice}"><prosody rate="${rate}" pitch="${pitch}">${escapeXml(text)}</prosody></voice></speak>`;
   return fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
     headers: {
       "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
       "Content-Type": "application/ssml+xml",
@@ -62,6 +66,7 @@ async function elevenlabs(text, env, mood = MOODS.smile, pcm = false) {
   const format = pcm ? `pcm_${PCM_RATE}` : "mp3_44100_128";
   return fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/stream?output_format=${format}`, {
     method: "POST",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
     headers: { "xi-api-key": env.ELEVENLABS_API_KEY.trim(), "Content-Type": "application/json", Accept: pcm ? "audio/pcm" : "audio/mpeg" },
     body: JSON.stringify({
       text: v3 && mood.tag ? `${mood.tag} ${text}` : text,
@@ -78,6 +83,7 @@ async function elevenlabs(text, env, mood = MOODS.smile, pcm = false) {
 async function openai(text, env, mood = MOODS.smile) {
   return fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
     headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: env.OPENAI_TTS_MODEL || "gpt-4o-mini-tts",
@@ -128,7 +134,7 @@ export async function synthesize(rawText, env, rawMood, { stream = false, format
   const name = ttsProviderName(env);
   const provider = name && PROVIDERS[name].run;
   if (!provider) return { status: 501, body: "Voz natural no configurada", contentType: "text/plain" };
-  const text = String(rawText || "").trim().slice(0, MAX_CHARS);
+  const text = (typeof rawText === "string" ? rawText : "").trim().slice(0, MAX_CHARS);
   if (!text) return { status: 400, body: "Falta el texto", contentType: "text/plain" };
   const mood = Object.hasOwn(MOODS, rawMood) ? MOODS[rawMood] : MOODS.smile;
   const pcm = format === "pcm" && name === "elevenlabs";
@@ -147,3 +153,16 @@ export async function synthesize(rawText, env, rawMood, { stream = false, format
   const contentType = pcm ? `audio/pcm;rate=${PCM_RATE}` : "audio/mpeg";
   return { status: 200, body: stream ? res.body : Buffer.from(await res.arrayBuffer()), contentType };
 }
+
+const limiter = createLimiter({ perMinute: 30, perDay: 400 });
+
+export const handleVoice = (request, env, { ip, shared } = {}) =>
+  serve(request, {
+    ready: Boolean(ttsProviderName(env)),
+    missing: "Voz natural no configurada",
+    limiter,
+    shared,
+    ip,
+    maxBytes: 8_000,
+    run: (input) => synthesize(input?.text, env, input?.mood, { stream: true, format: input?.format }),
+  });

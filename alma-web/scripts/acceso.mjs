@@ -9,14 +9,14 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   for (const width of [320, 390, 820, 1366]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ["/", "/login", "/login?modo=crear"]) {
+    for (const path of ["/", "/login", "/login?modo=crear", "/privacidad", "/terminos"]) {
       await page.goto(path);
       await page.waitForSelector("h1");
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, path + " a " + width);
     }
   }
-  console.log("PASS Portada, login y registro en cuatro anchos");
+  console.log("PASS Portada, login, registro, privacidad y términos en cuatro anchos");
   await page.goto("/inventario");
   await page.waitForURL("**/login");
   await page.click(".back-home");

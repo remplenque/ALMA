@@ -175,7 +175,10 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="muted small login-privacy">Tus datos quedan solo en este navegador. Si borras los datos del sitio, perderás la cuenta y el almacén.</p>
+        <p className="muted small login-privacy">
+          {creating && <>Al crear tu cuenta aceptas los <Link to="/terminos">Términos</Link> y la <Link to="/privacidad">Política de privacidad</Link>. </>}
+          Tu cuenta se guarda en este navegador. Si borras los datos del sitio, perderás la cuenta y el almacén.
+        </p>
       </section>
       <div className="counter" aria-hidden="true" />
     </main>

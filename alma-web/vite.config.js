@@ -2,38 +2,30 @@ import { Readable } from "node:stream";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
-import { synthesize } from "./api/_tts.js";
-import { chat } from "./api/_chat.js";
+import { handleChat } from "./api/_chat.js";
+import { handleVoice } from "./api/_tts.js";
 
-// En desarrollo, /api/tts y /api/chat responden igual que las funciones de Vercel (leen .env.local).
+// En desarrollo, /api/tts y /api/chat pasan por el mismo código que en producción (leen .env.local).
 function almaApiDev(env) {
   const route = (server, path, handle) =>
-    server.middlewares.use(path, (req, res) => {
-      if (req.method !== "POST") {
-        res.statusCode = 405;
-        return res.end();
-      }
-      let raw = "";
-      req.on("data", (c) => (raw += c));
-      req.on("end", async () => {
-        try {
-          const out = await handle(JSON.parse(raw || "{}"));
-          res.statusCode = out.status;
-          res.setHeader("Content-Type", out.contentType);
-          // La voz llega como stream: se reenvía trozo a trozo, igual que en Vercel.
-          if (out.body?.getReader) Readable.fromWeb(out.body).pipe(res);
-          else res.end(out.body);
-        } catch (e) {
-          res.statusCode = 500;
-          res.end(String(e));
-        }
+    server.middlewares.use(path, async (req, res) => {
+      const hasBody = !["GET", "HEAD"].includes(req.method);
+      const request = new Request(`http://${req.headers.host}${path}`, {
+        method: req.method,
+        headers: Object.entries(req.headers).filter(([name, value]) => !name.startsWith(":") && typeof value === "string"),
+        ...(hasBody ? { body: Readable.toWeb(req), duplex: "half" } : {}),
       });
+      const out = await handle(request, env, { ip: req.socket.remoteAddress });
+      res.statusCode = out.status;
+      out.headers.forEach((value, name) => res.setHeader(name, value));
+      if (out.body) Readable.fromWeb(out.body).pipe(res);
+      else res.end();
     });
   return {
     name: "alma-api-dev",
     configureServer(server) {
-      route(server, "/api/tts", ({ text, mood, format }) => synthesize(text, env, mood, { stream: true, format }));
-      route(server, "/api/chat", (input) => chat(input, env));
+      route(server, "/api/tts", handleVoice);
+      route(server, "/api/chat", handleChat);
     },
   };
 }

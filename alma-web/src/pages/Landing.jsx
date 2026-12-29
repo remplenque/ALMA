@@ -33,6 +33,8 @@ export default function Landing() {
       <footer>
         <span>Hecha para los almacenes de barrio de Chile.</span>
         <a href={MAILTO}>{EMAIL}</a>
+        <Link to="/privacidad">Privacidad</Link>
+        <Link to="/terminos">Términos</Link>
         <Link to="/login">Iniciar sesión</Link>
       </footer>
     </main>
@@ -456,7 +458,7 @@ const FAQ = [
   ["¿Tengo que saber de computación?", "No. Le hablas como a cualquier persona: «dos panes y una bebida», «anota dos lucas a la Rosita». Si prefieres, también puedes tocar la pantalla."],
   ["¿Puedo verla funcionando antes de crear mi cuenta?", <>Sí. Escríbenos a <a href={MAILTO}>{EMAIL}</a> y te mostramos una demo en vivo.</>],
   ["¿Sirve para lo que vendo a granel?", "Sí. El pan, las verduras y todo lo que va por peso se anota con el peso exacto de la pesa."],
-  ["¿Dónde quedan mis datos?", "En esta versión web, solo en el navegador donde creas la cuenta. Si borras los datos del sitio, se pierden la cuenta y el almacén."],
+  ["¿Dónde quedan mis datos?", <>Se guardan en el navegador donde creas la cuenta: si borras los datos del sitio, se pierden la cuenta y el almacén. Para conversar contigo, Alma envía lo necesario a sus servicios de inteligencia artificial y de voz. Lo contamos en <Link to="/privacidad">Privacidad</Link>.</>],
 ];
 
 function Questions() {

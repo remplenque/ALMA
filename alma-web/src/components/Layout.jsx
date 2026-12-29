@@ -56,6 +56,9 @@ function AccountModal({ open, onClose }) {
           ? "La cuenta demo es para mostrar Alma. Si cierras la sesión, para volver a entrar necesitas una cuenta."
           : "Los datos de tu almacén se guardan en este equipo, separados de las demás cuentas."}
       </p>
+      <p className="small account-note">
+        <Link to="/privacidad" onClick={onClose}>Privacidad</Link> · <Link to="/terminos" onClick={onClose}>Términos</Link>
+      </p>
       <button className="btn btn-ink btn-block" onClick={leave}>
         <SignOut size={22} weight="bold" /> Cerrar sesión
       </button>

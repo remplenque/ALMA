@@ -1,13 +1,13 @@
-import { POST as chat } from "./api/chat.js";
-import { POST as voice } from "./api/tts.js";
+// Entrada para Cloudflare Workers. En Vercel no se usa (ahí corren api/chat.js y api/tts.js).
+import { handleChat } from "./api/_chat.js";
+import { handleVoice } from "./api/_tts.js";
 
 export default {
-  async fetch(request) {
-    const { pathname, origin } = new URL(request.url);
-    const handler = pathname === "/api/chat" ? chat : pathname === "/api/tts" ? voice : null;
-    if (!handler) return new Response(null, { status: 404 });
-    if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
-    if (request.headers.get("Origin") !== origin) return new Response(null, { status: 403 });
-    return handler(request);
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    const ip = request.headers.get("cf-connecting-ip"); // la pone Cloudflare
+    if (pathname === "/api/chat") return handleChat(request, env, { ip, shared: env.CHAT_LIMIT });
+    if (pathname === "/api/tts") return handleVoice(request, env, { ip, shared: env.VOICE_LIMIT });
+    return new Response(null, { status: 404 });
   },
 };

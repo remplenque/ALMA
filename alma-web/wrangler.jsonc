@@ -4,6 +4,12 @@
   "main": "worker.js",
   "compatibility_date": "2026-01-15",
   "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Por visitante y por centro de datos de Cloudflare. Los namespace_id no pueden repetirse en la cuenta.
+  "ratelimits": [
+    { "name": "CHAT_LIMIT", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } },
+    { "name": "VOICE_LIMIT", "namespace_id": "4102", "simple": { "limit": 30, "period": 60 } }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",

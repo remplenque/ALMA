@@ -1,8 +1,17 @@
+# Cloudflare. Las mismas cabeceras están en vercel.json; npm run test:seguridad revisa que calcen.
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob: https://images.openfoodfacts.org https://images.openproductsfacts.org; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://world.openfoodfacts.org https://world.openproductsfacts.org; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
-  Permissions-Policy: microphone=(self), camera=(self)
+  Permissions-Policy: microphone=(self), camera=(self), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
 
 /assets/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# La dirección de prueba no debe aparecer en buscadores.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
