@@ -29,6 +29,8 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
 
   // ---------- Login: sin sesión solo se ve el login; la cuenta demo entra sin contraseña ----------
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  ok('Portada pública', await page.isVisible('.landing h1'));
+  await page.click('.landing header a[href="/login"]');
   const gated = await page.evaluate(() => ({ login: !!document.querySelector('.login'), app: !!document.querySelector('.face-btn, .intro') }));
   ok('Login: sin sesión se muestra el login y no la app', gated.login && !gated.app);
   await page.click('text=Entrar con la cuenta demo');
@@ -172,8 +174,9 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   // ---------- 2) Cámara: abrir webcam, enseñar y reconocer ----------
   await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
   // ---------- 2b) Código de barras: lector USB (teclado rápido + Enter) e Inventario ----------
+  await page.goto(BASE + '/brand/favicon.png');
   await page.evaluate(() => localStorage.removeItem('alma:v1'));
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
   await page.waitForSelector('.product-tile');
   await page.waitForTimeout(500);
   await page.keyboard.type('7801481114698', { delay: 5 });
@@ -194,7 +197,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   ok('R2 Trae los 3 productos pedidos para enseñar', ['Arroz Banquete 1 kg', 'Coca-Cola 350 ml', 'Galletas Morocha'].every(n => rows.includes(n)), rows.slice(1).join(', '));
   if (camReady) {
     const holds = await page.$$('.teach-hold');
-    for (const i of [0, 1]) { const b = await holds[i].boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(1800); await page.mouse.up(); }
+    for (const i of [0, 1]) { const b = await holds[i].boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(3500); await page.mouse.up(); }
     const saved = await page.evaluate(() => Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('alma:vision:v1') || '{}')).map(([k, v]) => [k, v.length])));
     ok('R2 Aprende y guarda fotos en el dispositivo', Object.values(saved).every(n => n >= 8), JSON.stringify(saved));
     await page.click('text=¡Listo, a escanear!');
@@ -229,7 +232,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
     await document.fonts.ready;
     const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(r => r.cssText); } catch { return []; } }).join('\n');
     return {
-      fonts: ['Anton', 'Nunito', 'Yellowtail'].map(f => [f, [...document.fonts].some(ff => ff.family.replace(/"/g, '') === f && ff.status === 'loaded')]),
+      fonts: ['Anton', 'Nunito Variable', 'Yellowtail'].map(f => [f, [...document.fonts].some(ff => ff.family.replace(/"/g, '') === f && ff.status === 'loaded')]),
       pink: getComputedStyle(document.documentElement).getPropertyValue('--pink').trim(),
       gradients: (css.match(/linear-gradient|radial-gradient/g) || []).length,
       logo: !!document.querySelector('.header-logo img[src*="logo"]'),
@@ -287,7 +290,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   const routes = ['/', '/vender', '/inventario', '/fiados', '/hoy', '/cierre'];
   const loginFits = async () => {
     await page.evaluate(() => localStorage.removeItem('alma:session:v1'));
-    await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.click('text=Entrar con la cuenta demo');
     await page.waitForSelector('.site-header');

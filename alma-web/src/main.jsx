@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Navigate, createBrowserRouter, RouterProvider } from "react-router";
+import { Navigate, useLocation, createBrowserRouter, RouterProvider } from "react-router";
 import { StoreProvider, ToastProvider } from "./lib/store.jsx";
 import { AuthProvider, useAuth } from "./lib/auth.jsx";
 import Layout from "./components/Layout.jsx";
@@ -12,13 +12,20 @@ import Fiados from "./pages/Fiados.jsx";
 import Cierre from "./pages/Cierre.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Login from "./pages/Login.jsx";
+import Landing from "./pages/Landing.jsx";
+import "@fontsource/anton/latin.css";
+import "@fontsource-variable/nunito/index.css";
+import "@fontsource/yellowtail/latin.css";
 import "./styles/global.css";
 import "./styles/pages.css";
 
+import "./styles/landing.css";
+
 const router = createBrowserRouter([
   {
-    element: <Layout />,
+    element: <Access />,
     children: [
+      { path: "/login", element: <Navigate to="/" replace /> },
       { path: "/", element: <Inicio /> },
       { path: "/hoy", element: <Hoy /> },
       { path: "/vender", element: <Vender /> },
@@ -31,15 +38,17 @@ const router = createBrowserRouter([
   },
 ]);
 
-// Sin sesión, solo se ve el login. Cada cuenta monta su propio almacén (key): al cambiar de cuenta no se mezclan los datos.
-function App() {
+function Access() {
   const { account } = useAuth();
-  if (!account) return <Login />;
+  const { pathname } = useLocation();
+  if (!account) {
+    if (pathname === "/") return <Landing />;
+    if (pathname === "/login") return <Login />;
+    return <Navigate to="/login" replace />;
+  }
   return (
     <StoreProvider key={account.id} account={account}>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
+      <ToastProvider><Layout /></ToastProvider>
     </StoreProvider>
   );
 }
@@ -47,7 +56,7 @@ function App() {
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <AuthProvider>
-      <App />
+      <RouterProvider router={router} />
     </AuthProvider>
   </StrictMode>
 );

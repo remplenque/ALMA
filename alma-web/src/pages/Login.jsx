@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from "react-router";
 import { useRef, useState } from "react";
 import { ArrowRight, SignIn, Storefront } from "@phosphor-icons/react";
 import { AlmaFace, Logo } from "../components/Brand.jsx";
@@ -10,13 +11,13 @@ const EMPTY = { storeName: "", owner: "", email: "", password: "" };
 // Entrada a Alma: cada almacén tiene su cuenta. La cuenta demo entra sin contraseña.
 export default function Login() {
   const { accounts, login, loginDemo, register } = useAuth();
-  const [mode, setMode] = useState(accounts.length ? "entrar" : "crear");
+  const [params, setParams] = useSearchParams();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const passRef = useRef(null);
 
-  const creating = mode === "crear";
+  const creating = params.get("modo") === "crear";
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   // El toque de entrar también habilita el audio (iPad) y salta la intro: ya se tocó la pantalla.
@@ -41,7 +42,7 @@ export default function Login() {
   }
 
   function switchMode(next) {
-    setMode(next);
+    setParams(next === "crear" ? { modo: next } : {}, { replace: true });
     setError("");
     setForm((f) => ({ ...EMPTY, email: f.email }));
   }
@@ -54,6 +55,7 @@ export default function Login() {
 
   return (
     <main className="login">
+      <Link className="back-home" to="/">← Volver al inicio</Link>
       <section className="login-hello" aria-hidden="true">
         <Logo size="lg" className="login-logo" />
         <div className="login-alma">
@@ -151,7 +153,7 @@ export default function Login() {
           Sin contraseña: {DEMO_ACCOUNT.store.name}, con datos de ejemplo.
         </p>
 
-        <p className="muted small login-privacy">Las cuentas y sus datos se guardan solo en este equipo.</p>
+        <p className="muted small login-privacy">Tus datos quedan solo en este navegador. Si borras los datos del sitio, perderás la cuenta y el almacén.</p>
       </section>
     </main>
   );

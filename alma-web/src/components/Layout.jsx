@@ -37,7 +37,7 @@ function AccountModal({ open, onClose }) {
   function leave() {
     stop();
     onClose();
-    navigate("/", { replace: true });
+    navigate("/login", { replace: true });
     logout();
   }
 

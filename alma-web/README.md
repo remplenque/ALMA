@@ -5,7 +5,7 @@ Prototipo funcional de Alma, la compañera de mostrador para almacenes de barrio
 ## Cómo correrlo
 
 ```bash
-npm install
+npm ci
 npm run dev          # http://localhost:5173
 ```
 
@@ -22,6 +22,25 @@ npm run validar      # necesita un Chromium de Playwright: npx playwright instal
 ```
 
 Para publicarlo: `npm run build` genera `dist/`. En Vercel basta con importar la carpeta; `vercel.json` y `api/tts.js` ya están listos.
+
+## Publicar con Cloudflare Workers
+
+Desde `alma-web` con Node 24 y las dependencias instaladas, ejecuta `npm run cf:dev`. Wrangler sirve la compilación y los dos endpoints con el runtime local de Workers. Para verificar el acceso en otra terminal de este entorno:
+
+```bash
+BASE_URL=http://localhost:8787 CHROME_PATH=/usr/bin/chromium npm run test:acceso
+```
+
+Para la validación completa usa el servidor de desarrollo de Vite. La suite `npm run validar` importa módulos de `/src` que no se distribuyen en producción.
+
+1. Comprueba el nombre del Worker en `wrangler.jsonc` antes de publicar. Si ya existe un Worker llamado `alma-web`, la publicación lo actualizará.
+2. Ejecuta `npx wrangler login` en un equipo autorizado y confirma la cuenta con `npx wrangler whoami`. Ejecuta `npm run deploy` para compilar y publicar.
+3. En Workers & Pages, abre el Worker, entra en Settings → Domains & Routes → Add → Custom Domain e indica el dominio administrado por Cloudflare. Revisa los registros DNS existentes antes de sustituir un sitio activo.
+4. Espera a que HTTPS esté activo. Repite la prueba de acceso con el origen HTTPS definitivo como `BASE_URL`. Comprueba los permisos de cámara y micrófono en el dispositivo de destino.
+
+El Worker sirve las rutas de React y procesa `/api/chat` y `/api/tts`. Sin claves devuelve 501 y Alma usa las alternativas locales. Antes de activar proveedores de pago, protege esas rutas con autenticación de servidor y límites de uso. La comprobación de origen por sí sola no evita el abuso. Guarda las claves como secretos del Worker, nunca en variables VITE ni en Git.
+
+**Alcance del piloto local.** El registro y los datos viven en el navegador y el origen exacto (protocolo, dominio y puerto). No se trasladan desde Vercel a otro dominio. Borrar datos del sitio elimina cuentas y ventas. Cualquier persona con acceso al perfil del navegador puede leer o alterar el almacenamiento. Usa datos de prueba hasta incorporar autenticación, autorización, copias de seguridad y persistencia de servidor.
 
 ## Qué incluye
 
@@ -43,7 +62,7 @@ Los datos son de ejemplo y se guardan en el navegador. "Ver funciones → Reinic
 
 ## Cuentas
 
-Al abrir Alma sin sesión aparece el login. Hay dos caminos:
+Sin sesión, la portada está en `/`, el acceso en `/login` y el registro en `/login?modo=crear`. Con sesión, `/` abre el mostrador.
 
 - **Entrar con la cuenta demo:** sin contraseña. Es el "Almacén Don Mario" con los datos de ejemplo de siempre (los mismos que había antes del login, en `alma:v1`).
 - **Crear cuenta:** nombre del almacén, nombre del dueño, correo y contraseña (mínimo 6). Alma saluda con ese nombre y el almacén aparece en el encabezado, la boleta, los recordatorios de WhatsApp y el contexto del chat. Cada cuenta nueva parte con su propia copia de los datos de ejemplo y desde ahí todo lo que haga queda separado (`alma:v1:<id-de-la-cuenta>`).

@@ -36,7 +36,7 @@ function write(key, value) {
     if (value == null) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* almacenamiento no disponible: la sesión dura lo que dure la página */
+    if (key === ACCOUNTS_KEY) throw new Error("No pudimos guardar tu cuenta. Revisa el espacio y los permisos de este navegador.");
   }
 }
 
