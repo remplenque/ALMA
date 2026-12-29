@@ -67,7 +67,7 @@ export async function chat(input, env) {
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": env.OPENROUTER_REFERER || "https://alma.cl",
+      "HTTP-Referer": env.OPENROUTER_REFERER || "https://soyalma.cl",
       "X-Title": "Alma",
     },
     body: JSON.stringify({

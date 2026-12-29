@@ -248,7 +248,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   };
   await page.goto(BASE + '/hoy', { waitUntil: 'networkidle' });
   ok('Cuentas: "Tu cuenta → Cerrar sesión" vuelve al login', await logout());
-  const email = `prueba${Date.now()}@alma.cl`;
+  const email = `prueba${Date.now()}@soyalma.cl`;
   await page.click('.login-tabs >> text=Crear cuenta');
   await page.fill('input[autocomplete="organization"]', 'Almacén La Prueba');
   await page.fill('input[autocomplete="given-name"]', 'Rosa');
