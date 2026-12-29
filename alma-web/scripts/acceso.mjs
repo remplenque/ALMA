@@ -20,8 +20,9 @@ try {
   await page.goto("/inventario");
   await page.waitForURL("**/login");
   await page.click(".back-home");
-  await page.click(".choices button:text('Fiados')");
-  assert.match(await page.innerText(".sample"), /Rosa/);
+  await page.click(".choices button:has-text('Fiados')");
+  await page.waitForSelector(".sample .ledger");
+  assert.match(await page.innerText(".sample .ledger"), /Rosita/);
   await page.click(".actions a");
   const password = page.locator('input[type="password"]');
   const submit = () => page.click('button[type="submit"]');

@@ -1,0 +1,148 @@
+/* Login: la misma tienda de la portada. Cada almacén con su cuenta, y la demo a un toque. */
+
+.login {
+  --edge: max(var(--gutter), (100vw - 1180px) / 2);
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(28px, 5vw, 76px);
+  padding: 0 var(--edge);
+  overflow-x: clip;
+}
+.login > .awning { grid-column: 1 / -1; margin: 0 calc(var(--edge) * -1); }
+.login > .counter { position: absolute; inset: auto 0 0; z-index: -1; }
+.back-home {
+  position: absolute;
+  left: var(--edge);
+  top: 92px;
+  z-index: 3;
+  padding: 6px 0;
+  font-weight: 850;
+  text-decoration: none;
+}
+.back-home:hover { text-decoration: underline 3px var(--pink); text-underline-offset: 6px; }
+
+.login-shop {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  padding: 36px 0 86px;
+}
+.shop-sign {
+  position: relative;
+  max-width: 100%;
+  margin-top: 34px;
+  padding: 10px 30px;
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 5px 5px 0 var(--ink);
+  transform-origin: 50% -60px;
+  animation: lamp 5s ease-in-out infinite alternate;
+}
+.shop-sign::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 130px;
+  height: 34px;
+  margin-left: -65px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 34'><path d='M4 36 65 3l61 33' fill='none' stroke='%23111010' stroke-width='4'/></svg>");
+}
+.shop-sign span {
+  display: block;
+  max-width: 430px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.shop-sign .logo { width: 150px; height: auto; }
+.login-scene { position: relative; width: min(100%, 540px); aspect-ratio: 1.22; }
+.login-scene > * { position: absolute; }
+.login-scene .mario { left: 2%; bottom: 0; width: 34%; }
+.login-scene .totem { right: 2%; bottom: 0; width: 55%; }
+.login-scene .say { left: 0; bottom: 75%; max-width: 50%; z-index: 2; --tail: calc(100% - 46px); }
+.login .say { animation: pop-in 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+.login-card {
+  position: relative;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 34px 0;
+  padding: clamp(22px, 2.6vw, 32px);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.login-card.has-error { animation: shake 0.4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.login-card h1 { margin: 0; font-size: clamp(2.1rem, 3.4vw, 2.8rem); text-transform: uppercase; }
+.login-card .input { border-color: var(--ink); }
+.login-card .input:focus { border-color: var(--pink); }
+.login-card .btn-pink { --fg: #fff; font-size: 1.2rem; }
+.login-peek { display: none; }
+
+.pass { position: relative; display: block; }
+.pass .input { padding-right: 58px; }
+.pass button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+.pass button:hover { background: var(--pink-wash); }
+
+.login-accounts { display: flex; flex-direction: column; gap: 8px; }
+.login-accounts .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.login-error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 2px solid var(--pink);
+  border-radius: 14px;
+  background: var(--pink-wash);
+  color: var(--pink-ink);
+  font-weight: 800;
+}
+.login-or { display: flex; align-items: center; gap: 14px; color: var(--ink-mute); font-weight: 900; }
+.login-or::before, .login-or::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+.login-demo-note { margin: -6px 0 0; }
+.login-privacy { margin: 0; padding-top: 14px; border-top: 2px dashed var(--line); text-align: center; text-wrap: balance; }
+
+/* Sin espacio para la tienda completa, Alma se asoma por encima del formulario */
+@media (max-width: 980px) {
+  .login { grid-template-columns: minmax(0, 540px); justify-content: center; }
+  .login-shop { display: none; }
+  .login-card { align-self: start; margin: 154px 0 56px; }
+  .login-peek {
+    position: absolute;
+    left: 20px;
+    right: 14px;
+    bottom: calc(100% - 14px);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .login-peek .alma-face { flex: none; }
+  .login-peek .say::after { left: -13px; bottom: auto; top: 50%; rotate: 90deg; translate: -3px -50%; }
+}
+@media (max-width: 600px) {
+  .login { --gutter: 16px; }
+  .back-home { top: 62px; }
+  .login-card { margin-top: 142px; gap: 14px; padding: 20px; border-radius: 24px; }
+}

@@ -18,8 +18,9 @@ import "@fontsource-variable/nunito/index.css";
 import "@fontsource/yellowtail/latin.css";
 import "./styles/global.css";
 import "./styles/pages.css";
-
+import "./styles/tienda.css";
 import "./styles/landing.css";
+import "./styles/login.css";
 
 const router = createBrowserRouter([
   {

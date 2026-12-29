@@ -1,0 +1,191 @@
+/* Piezas del almacén dibujado: toldo, mostrador, equipo, Don Mario, boleta.
+   Las usan la portada y el login. */
+
+.awning {
+  height: 76px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='76'><g stroke='%23111010' stroke-width='3'><path d='M0 -4H64V40a32 27 0 0 1-64 0z' fill='%23fd0551'/><path d='M64 -4h64V40a32 27 0 0 1-64 0z' fill='%23fff'/><path d='M0 38H128' fill='none' stroke-width='2.500'/></g></svg>") repeat-x center top / 128px 76px;
+  filter: drop-shadow(0 6px 0 rgba(17, 16, 16, 0.14));
+}
+.counter {
+  height: 104px;
+  border-top: 4px solid var(--ink);
+  background:
+    linear-gradient(#fff 0 14px, var(--ink) 14px 18px, #c70040 18px 24px, transparent 24px),
+    repeating-linear-gradient(90deg, var(--pink) 0 85px, #d80145 85px 88px);
+}
+.rays {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pink);
+}
+.rays::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260vmax;
+  height: 260vmax;
+  margin: -130vmax;
+  background: repeating-conic-gradient(#dc0043 0 9deg, transparent 9deg 20deg);
+  animation: rays 90s linear infinite;
+}
+@keyframes rays { to { transform: rotate(360deg); } }
+
+/* Palabra destacada: rosada, con contorno y sombra de bloque */
+.pop {
+  color: var(--pink);
+  font-style: normal;
+  -webkit-text-stroke: 0.075em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0.05em 0.055em 0 var(--ink);
+}
+
+.say {
+  position: relative;
+  margin: 0;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 16px;
+  font-weight: 900;
+  line-height: 1.25;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.say::after {
+  content: "";
+  position: absolute;
+  left: var(--tail, 34px);
+  bottom: -13px;
+  width: 18px;
+  height: 13px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 13'><path d='M1 0 3 11 16 0' fill='%23fff' stroke='%23111010' stroke-width='3' stroke-linejoin='round'/><path d='M2.5 0h12' stroke='%23fff' stroke-width='3'/></svg>") no-repeat;
+}
+
+.wave { display: inline-flex; align-items: center; gap: 4px; height: 30px; }
+.wave i {
+  width: 5px;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--pink);
+  animation: wave 0.7s ease-in-out calc(var(--i) * -0.13s) infinite alternate;
+}
+@keyframes wave { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
+
+.totem { position: relative; width: 100%; container-type: inline-size; }
+.totem-case {
+  position: relative;
+  aspect-ratio: 1;
+  border: 3cqw solid var(--ink);
+  border-radius: 13cqw;
+  background: #fff;
+  box-shadow: 3.2cqw 3.2cqw 0 var(--ink);
+}
+.totem-cam {
+  position: absolute;
+  top: 2.4cqw;
+  left: calc(50% - 1.3cqw);
+  width: 2.6cqw;
+  height: 2.6cqw;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.totem-screen {
+  position: absolute;
+  inset: 7% 6% 19%;
+  border: 2.6cqw solid var(--ink);
+  border-radius: 7cqw;
+  background: var(--pink);
+}
+.totem .alma-face {
+  position: absolute;
+  width: 74% !important;
+  left: 13%;
+  bottom: 13%;
+  transform-origin: 50% 90%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+.totem-chin {
+  position: absolute;
+  inset: auto 14% 3.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.totem-chin img { width: 20cqw; height: auto; }
+.totem-chin i {
+  width: 19cqw;
+  height: 2cqw;
+  background: radial-gradient(circle, var(--ink) 0 0.95cqw, transparent 1cqw) 0 0 / 3.8cqw 2cqw;
+}
+.totem-foot {
+  width: 60%;
+  height: 17cqw;
+  margin: 0 auto;
+  background: var(--ink);
+  clip-path: polygon(20% 0, 80% 0, 87% 66%, 97% 66%, 100% 72%, 100% 100%, 0 100%, 0 72%, 3% 66%, 13% 66%);
+}
+
+.mario { position: relative; }
+.mario img { width: 100%; height: auto; }
+.mario img + img { position: absolute; inset: 0; opacity: 0; }
+.mario.is-happy img + img { opacity: 1; }
+.mario.is-happy { animation: nod 0.5s ease-out; }
+@keyframes nod { 40% { transform: translateY(-4%); } }
+
+.receipt {
+  position: relative;
+  width: 260px;
+  padding: 16px 18px 26px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 16px;
+  filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(3px 3px 0 var(--ink));
+}
+.receipt::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 9px;
+  background: conic-gradient(from 135deg at 50% 0, #fff 90deg, transparent 0) 0 0 / 13px 9px repeat-x;
+}
+.receipt p { display: flex; justify-content: space-between; gap: 14px; margin: 5px 0; }
+.receipt-store {
+  display: block;
+  padding-bottom: 9px;
+  margin-bottom: 8px;
+  border-bottom: 2.5px dashed;
+  text-align: center;
+  text-transform: uppercase;
+  font: 400 19px/1.2 var(--font-display);
+}
+.receipt .receipt-total {
+  align-items: baseline;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 2.5px dashed;
+  font: 400 27px/1.2 var(--font-display);
+  text-transform: uppercase;
+}
+.receipt-total span + span { color: var(--pink); }
+
+.burst { position: absolute; container-type: inline-size; }
+.burst svg { display: block; width: 100%; overflow: visible; }
+.burst p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  font: 400 13cqw/1.05 var(--font-display);
+  transform: rotate(6deg);
+}
+.burst strong { font-weight: 400; font-size: 32cqw; }
+.burst-paper p { color: var(--ink); transform: rotate(-7deg); }
+.burst-paper strong { color: var(--pink); font-size: 24cqw; -webkit-text-stroke: 1.2cqw var(--ink); paint-order: stroke fill; }
