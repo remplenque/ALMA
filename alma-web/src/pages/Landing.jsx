@@ -1,24 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Check, Pause, Play } from "@phosphor-icons/react";
+import { ArrowRight, Check, EnvelopeSimple, Pause, Play } from "@phosphor-icons/react";
 import { Logo, AlmaFace, BrandIcon, preloadFaces } from "../components/Brand.jsx";
 import { Burst, Mario, Receipt, Totem, Wave, prefersStill, useInView, useTalk } from "../components/Tienda.jsx";
-import { markIntroSeen } from "../components/Intro.jsx";
-import { useAuth } from "../lib/auth.jsx";
-import { unlockAudio } from "../lib/voice.js";
+
+const EMAIL = "contacto@soyalma.cl";
+const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("Quiero ver una demo en vivo de Alma")}`;
 
 // La portada sigue el guion del reel: el almacén de día, la noche en que nada cuadra,
 // Alma que ofrece una mano, lo que hace, y cuánto cuesta.
 export default function Landing() {
-  const { loginDemo } = useAuth();
   useEffect(preloadFaces, []);
-
-  function demo() {
-    unlockAudio();
-    markIntroSeen();
-    window.scrollTo(0, 0);
-    loginDemo();
-  }
 
   return (
     <main className="landing">
@@ -31,18 +23,29 @@ export default function Landing() {
           <Link className="sign" to="/login?modo=crear">Crear cuenta</Link>
         </nav>
       </header>
-      <Hero demo={demo} />
-      <Night demo={demo} />
-      <Features demo={demo} />
+      <Hero />
+      <Night />
+      <Features />
       <NoMess />
-      <Price demo={demo} />
+      <Price />
       <Questions />
-      <Closing demo={demo} />
+      <Closing />
       <footer>
         <span>Hecha para los almacenes de barrio de Chile.</span>
+        <a href={MAILTO}>{EMAIL}</a>
         <Link to="/login">Iniciar sesión</Link>
       </footer>
     </main>
+  );
+}
+
+// La demo la mostramos nosotros, en vivo: se pide por correo.
+function WriteUs() {
+  return (
+    <a className="write-us" href={MAILTO}>
+      <EnvelopeSimple size={28} weight="fill" aria-hidden="true" />
+      <span>Escríbenos <small>para mostrarte una demo en vivo</small></span>
+    </a>
   );
 }
 
@@ -51,7 +54,7 @@ export default function Landing() {
 // 0 espera · 1 Mario pide · 2 Alma cobra · 3 anotado
 const BEATS = [1100, 3000, 3000, 2600];
 
-function Hero({ demo }) {
+function Hero() {
   const [ref, inView] = useInView({ margin: "0px" });
   const [beat, setBeat] = useState(() => (prefersStill() ? 3 : 0));
   const [playing, setPlaying] = useState(() => !prefersStill());
@@ -74,7 +77,7 @@ function Hero({ demo }) {
           <p className="pitch">Háblale a Alma mientras atiendes. Ella anota las ventas, cuida el inventario y lleva los fiados de tu almacén.</p>
           <div className="actions">
             <Link className="sign" to="/login?modo=crear">Crear mi cuenta <ArrowRight weight="bold" /></Link>
-            <button onClick={demo}><Play weight="fill" /> Probar demo</button>
+            <WriteUs />
           </div>
         </div>
         <div className={`shop beat-${beat}`} aria-hidden="true">
@@ -104,7 +107,7 @@ function Hero({ demo }) {
 
 const PAINS = 4;
 
-function Night({ demo }) {
+function Night() {
   const ref = useRef(null);
   const [step, setStep] = useState(0);
 
@@ -193,7 +196,7 @@ function Night({ demo }) {
             <div className="iris-words">
               <h2>Oye… ¿te doy una <b>mano?</b></h2>
               <p>Soy Alma. Tú me hablas como a una vecina y yo llevo las cuentas.</p>
-              <button onClick={demo}><Play weight="fill" /> Conversar con Alma</button>
+              <WriteUs />
             </div>
             <div className="greet" aria-hidden="true">
               <AlmaFace mood={step === PAINS ? "happy" : "smile"} size={420} alt="" />
@@ -247,7 +250,7 @@ const ASKS = [
   { icon: "coins", label: "Cierre del día", phrase: "¿Cuánto gané hoy?", detail: "Al bajar la cortina te cuenta la ganancia limpia, sin que saques cuentas.", View: Close },
 ];
 
-function Features({ demo }) {
+function Features() {
   const [selected, select] = useState(0);
   const [ref, seen] = useInView({ once: true });
   const [listening, setListening] = useState(false);
@@ -301,7 +304,7 @@ function Features({ demo }) {
         </div>
       </div>
       <div className="counter">
-        <button className="sign" onClick={demo}>Pruébala tú en la demo <ArrowRight weight="bold" /></button>
+        <WriteUs />
       </div>
     </section>
   );
@@ -417,7 +420,7 @@ function Cross() {
 
 /* ---------- 5. El equipo y el precio ---------- */
 
-function Price({ demo }) {
+function Price() {
   const [ref, seen] = useInView({ once: true });
   return (
     <section className={`price ${seen ? "is-seen" : ""}`} id="precio" ref={ref}>
@@ -438,7 +441,7 @@ function Price({ demo }) {
           </ul>
           <div className="actions">
             <Link className="sign" to="/login?modo=crear">Crear mi cuenta <ArrowRight weight="bold" /></Link>
-            <button onClick={demo}><Play weight="fill" /> Probar demo</button>
+            <WriteUs />
           </div>
         </div>
       </div>
@@ -451,7 +454,7 @@ function Price({ demo }) {
 
 const FAQ = [
   ["¿Tengo que saber de computación?", "No. Le hablas como a cualquier persona: «dos panes y una bebida», «anota dos lucas a la Rosita». Si prefieres, también puedes tocar la pantalla."],
-  ["¿Puedo probarla sin crear una cuenta?", "Sí. La demo abre el Almacén Don Mario con datos de ejemplo, sin contraseña, en este mismo navegador."],
+  ["¿Puedo verla funcionando antes de crear mi cuenta?", <>Sí. Escríbenos a <a href={MAILTO}>{EMAIL}</a> y te mostramos una demo en vivo.</>],
   ["¿Sirve para lo que vendo a granel?", "Sí. El pan, las verduras y todo lo que va por peso se anota con el peso exacto de la pesa."],
   ["¿Dónde quedan mis datos?", "En esta versión web, solo en el navegador donde creas la cuenta. Si borras los datos del sitio, se pierden la cuenta y el almacén."],
 ];
@@ -474,7 +477,7 @@ function Questions() {
 
 /* ---------- 7. Cierre ---------- */
 
-function Closing({ demo }) {
+function Closing() {
   const [ref, inView] = useInView();
   return (
     <section className={`closing ${inView ? "is-seen" : ""}`} ref={ref}>
@@ -490,8 +493,9 @@ function Closing({ demo }) {
         <h2 className="tagline">Tu compañera de mostrador</h2>
         <div className="actions">
           <Link className="sign" to="/login?modo=crear">Crear mi cuenta <ArrowRight weight="bold" /></Link>
-          <button onClick={demo}><Play weight="fill" /> Probar demo</button>
+          <WriteUs />
         </div>
+        <p className="address">Nuestro correo: <a href={MAILTO}>{EMAIL}</a></p>
       </div>
     </section>
   );
