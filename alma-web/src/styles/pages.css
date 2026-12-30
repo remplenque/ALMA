@@ -2565,3 +2565,15 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Teléfonos angostos: las columnas se achican en vez de empujar la página hacia el lado */
+:is(.hoy-grid, .cierre-grid, .compare-grid, .fiados-grid, .vender-grid) > *,
+.vender-main > *,
+.search .input { min-width: 0; }
+.empty .btn { max-width: 100%; margin-top: 14px; white-space: normal; }
+@media (max-width: 400px) {
+  .segmented button { min-width: 0; padding-inline: 4px; gap: 4px; }
+  .rec { flex-wrap: wrap; }
+  .compare-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.notebook .empty { padding-left: 64px; }

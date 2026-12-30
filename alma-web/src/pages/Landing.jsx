@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { ArrowRight, Check, EnvelopeSimple, Pause, Play } from "@phosphor-icons/react";
+import { Check, EnvelopeSimple, Pause, Play } from "@phosphor-icons/react";
 import { Logo, AlmaFace, BrandIcon, preloadFaces } from "../components/Brand.jsx";
 import { Burst, Mario, Receipt, Totem, Wave, prefersStill, useInView, useTalk } from "../components/Tienda.jsx";
 
-const EMAIL = "contacto@soyalma.cl";
-const MAILTO = `mailto:${EMAIL}?subject=${encodeURIComponent("Quiero ver una demo en vivo de Alma")}`;
+import { EMAIL, MAILTO } from "../lib/contacto.js";
 
 // La portada sigue el guion del reel: el almacén de día, la noche en que nada cuadra,
 // Alma que ofrece una mano, lo que hace, y cuánto cuesta.
@@ -20,7 +19,7 @@ export default function Landing() {
           <a href="#funciones">Cómo funciona</a>
           <a href="#precio">Precio</a>
           <Link to="/login">Iniciar sesión</Link>
-          <Link className="sign" to="/login?modo=crear">Crear cuenta</Link>
+          <a className="sign" href={MAILTO}>Pedir demo</a>
         </nav>
       </header>
       <Hero />
@@ -78,7 +77,6 @@ function Hero() {
           </h1>
           <p className="pitch">Háblale a Alma mientras atiendes. Ella anota las ventas, cuida el inventario y lleva los fiados de tu almacén.</p>
           <div className="actions">
-            <Link className="sign" to="/login?modo=crear">Crear mi cuenta <ArrowRight weight="bold" /></Link>
             <WriteUs />
           </div>
         </div>
@@ -442,7 +440,6 @@ function Price() {
             <li><BrandIcon name="speech" size={40} /><span><b>Micrófono y parlante</b> para conversar sin soltar lo que tienes en las manos.</span></li>
           </ul>
           <div className="actions">
-            <Link className="sign" to="/login?modo=crear">Crear mi cuenta <ArrowRight weight="bold" /></Link>
             <WriteUs />
           </div>
         </div>
@@ -456,9 +453,9 @@ function Price() {
 
 const FAQ = [
   ["¿Tengo que saber de computación?", "No. Le hablas como a cualquier persona: «dos panes y una bebida», «anota dos lucas a la Rosita». Si prefieres, también puedes tocar la pantalla."],
-  ["¿Puedo verla funcionando antes de crear mi cuenta?", <>Sí. Escríbenos a <a href={MAILTO}>{EMAIL}</a> y te mostramos una demo en vivo.</>],
+  ["¿Cómo consigo una cuenta?", <>Escríbenos a <a href={MAILTO}>{EMAIL}</a>. Te mostramos una demo en vivo y, si te gusta, creamos la cuenta de tu almacén.</>],
   ["¿Sirve para lo que vendo a granel?", "Sí. El pan, las verduras y todo lo que va por peso se anota con el peso exacto de la pesa."],
-  ["¿Dónde quedan mis datos?", <>Se guardan en el navegador donde creas la cuenta: si borras los datos del sitio, se pierden la cuenta y el almacén. Para conversar contigo, Alma envía lo necesario a sus servicios de inteligencia artificial y de voz. Lo contamos en <Link to="/privacidad">Privacidad</Link>.</>],
+  ["¿Dónde quedan mis datos?", <>Tu cuenta la guardamos nosotros. Tu inventario, ventas y fiados quedan en el equipo donde los anotas: si borras los datos del sitio, se pierden. Para conversar contigo, Alma envía lo necesario a sus servicios de inteligencia artificial y de voz. Lo contamos en <Link to="/privacidad">Privacidad</Link>.</>],
 ];
 
 function Questions() {
@@ -494,7 +491,6 @@ function Closing() {
         <Logo size="lg" />
         <h2 className="tagline">Tu compañera de mostrador</h2>
         <div className="actions">
-          <Link className="sign" to="/login?modo=crear">Crear mi cuenta <ArrowRight weight="bold" /></Link>
           <WriteUs />
         </div>
         <p className="address">Nuestro correo: <a href={MAILTO}>{EMAIL}</a></p>

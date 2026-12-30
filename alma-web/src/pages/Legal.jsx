@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { Logo } from "../components/Brand.jsx";
+import { EMAIL } from "../lib/contacto.js";
 
-const EMAIL = "contacto@soyalma.cl";
-const UPDATED = "29 de diciembre de 2026";
+const UPDATED = "30 de diciembre de 2026";
 const Mail = () => <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
 const Out = ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 
@@ -38,8 +38,11 @@ export function Privacy() {
     <Page title="Política de privacidad">
       <p>Alma es una asistente para almacenes de barrio. Aquí te contamos qué datos usa este sitio, a dónde van y cómo pedirnos lo que necesites. El responsable es el equipo de Alma, y nos escribes a <Mail />.</p>
 
+      <h2>Lo que guardamos nosotros</h2>
+      <p>Para que puedas entrar guardamos tu nombre, el de tu almacén, tu correo, tu contraseña cifrada (no la podemos leer), la fecha en que se creó la cuenta y la última vez que entraste. También contamos por unos minutos los intentos fallidos de entrar, para frenar a quien trate de adivinar una clave. Todo está en una base de datos de <Out href="https://neon.com/privacy-policy">Neon</Out>. La sesión usa una cookie necesaria para mantenerla abierta.</p>
+
       <h2>Lo que se guarda en tu equipo</h2>
-      <p>Tu cuenta (nombre, almacén, correo y contraseña cifrada), tus ventas, tu inventario y tu cuaderno de fiados se guardan en el navegador donde los creaste. Nosotros no tenemos una copia: si borras los datos del sitio, se pierden y no los podemos recuperar.</p>
+      <p>Tus ventas, tu inventario y tu cuaderno de fiados se guardan en el navegador donde los anotas. Nosotros no tenemos una copia: si borras los datos del sitio, se pierden y no los podemos recuperar.</p>
       <p>Quien pueda usar ese equipo podría ver esos datos. Protégelo con clave.</p>
 
       <h2>Lo que sale de tu equipo</h2>
@@ -90,7 +93,7 @@ export function Privacy() {
       <p>El cuaderno de fiados tiene datos de otras personas. Anota solo lo necesario, cuéntales que los guardas y borra o corrige lo que te pidan. Si prefieres que esos datos no pasen por la inteligencia artificial, no preguntes por ellos en el chat y usa la pantalla de Fiados. Ten en cuenta que, al conversar, Alma siempre recibe un resumen del día que incluye el total por cobrar y quién debe más.</p>
 
       <h2>Tus derechos</h2>
-      <p>Puedes pedirnos saber qué datos tuyos tenemos, corregirlos, eliminarlos u oponerte a que los usemos. Escríbenos a <Mail />. Lo que está en tu navegador lo borras tú, eliminando los datos del sitio.</p>
+      <p>Puedes pedirnos saber qué datos tuyos tenemos, corregirlos, eliminarlos u oponerte a que los usemos. Escríbenos a <Mail />. Si nos pides eliminar tu cuenta, la borramos de nuestra base de datos. Lo que está en tu navegador lo borras tú, eliminando los datos del sitio.</p>
 
       <h2>Cambios</h2>
       <p>Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha.</p>
@@ -104,7 +107,7 @@ export function Terms() {
       <p>Estos términos son para quienes usan el sitio web de Alma. Si tienes dudas, escríbenos a <Mail />.</p>
 
       <h2>Esta versión es de demostración</h2>
-      <p>La versión web sirve para conocer Alma. Las cuentas parten con productos, ventas y vecinos de ejemplo, y cada día aparecen ventas de ejemplo nuevas. <strong>No la uses como único registro de tu negocio:</strong> lo que anotes se puede perder.</p>
+      <p>La versión web sirve para conocer Alma. Las cuentas demo traen productos, ventas y vecinos de ejemplo, y cada día aparecen ventas nuevas inventadas. Las de los locales parten vacías. <strong>No la uses como único registro de tu negocio:</strong> lo que anotes se puede perder.</p>
 
       <h2>La boleta de Alma no es una boleta del SII</h2>
       <p>Lo que Alma llama «boleta» es la lista de lo que lleva el cliente. No es un documento tributario y no reemplaza la boleta electrónica que tienes que emitir. Alma tampoco cobra tarjetas: solo anota cómo te pagaron.</p>
@@ -113,7 +116,7 @@ export function Terms() {
       <p>Las respuestas del chat las genera una inteligencia artificial, y el micrófono y la cámara pueden confundir un producto o una cantidad. Revisa los montos antes de cobrar, cambiar un precio o cerrar la caja. Los consejos son una ayuda y la decisión es tuya.</p>
 
       <h2>Tu cuenta</h2>
-      <p>Tu cuenta vive en el navegador donde la creaste. Cuida tu contraseña y tu equipo: por ahora no podemos recuperar una clave ni datos borrados.</p>
+      <p>La cuenta la creamos nosotros y te entregamos la contraseña. Cuídala, y si la pierdes escríbenos para ponerte una nueva. Lo que anotas vive en tu equipo: no podemos recuperar datos borrados. Podemos poner en pausa una cuenta que no cumpla estos términos.</p>
 
       <h2>Buen uso</h2>
       <p>No uses Alma para dañar a otras personas, para hacer cobros abusivos ni para sobrecargar el servicio. El chat y la voz tienen un límite de uso, y podemos bloquear el acceso a quien abuse.</p>

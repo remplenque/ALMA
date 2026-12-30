@@ -12,6 +12,7 @@
     "probar-voz": "node scripts/probar-voz.mjs",
     "cf:dev": "npm run build && wrangler dev --local",
     "deploy": "npm run build && wrangler deploy",
+    "test:cuentas": "node scripts/cuentas.mjs",
     "test:acceso": "node scripts/acceso.mjs",
     "test:seguridad": "node scripts/seguridad.mjs"
   },
@@ -20,6 +21,7 @@
     "@fontsource/anton": "^6.0.1",
     "@fontsource/yellowtail": "^6.0.0",
     "@mediapipe/tasks-vision": "^1.0.1",
+    "@neondatabase/serverless": "^1.2.2",
     "@phosphor-icons/react": "^2.1.10",
     "barcode-detector": "^3.2.2",
     "react": "^19.3.0",
@@ -27,6 +29,7 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "playwright-core": "^1.63.0",

@@ -180,11 +180,15 @@ export function hourNow(d = new Date()) {
   return d.getHours() + d.getMinutes() / 60;
 }
 
-// Mismo día de la semana pasada: día completo, con algo menos de movimiento.
-export function lastWeekSales(dateKey) {
+export function weekBefore(dateKey) {
   const d = new Date(`${dateKey}T12:00:00`);
   d.setDate(d.getDate() - 7);
-  return generateDaySales(dateKeyOf(d), 24, 0.86);
+  return dateKeyOf(d);
+}
+
+// Mismo día de la semana pasada: día completo, con algo menos de movimiento.
+export function lastWeekSales(dateKey) {
+  return generateDaySales(weekBefore(dateKey), 24, 0.86);
 }
 
 // Los últimos n días completos: base para comparar con un "día promedio".

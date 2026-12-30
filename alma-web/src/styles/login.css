@@ -108,8 +108,6 @@
 }
 .pass button:hover { background: var(--pink-wash); }
 
-.login-accounts { display: flex; flex-direction: column; gap: 8px; }
-.login-accounts .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .login-error {
   margin: 0;
   padding: 12px 16px;
@@ -119,7 +117,8 @@
   color: var(--pink-ink);
   font-weight: 800;
 }
-.login-privacy { margin: 0; padding-top: 14px; border-top: 2px dashed var(--line); text-align: center; text-wrap: balance; }
+.login-ask { margin: 0; padding-top: 14px; border-top: 2px dashed var(--line); text-align: center; text-wrap: balance; font-weight: 700; }
+.login-ask a { font-weight: 850; color: var(--pink-ink); }
 
 /* Sin espacio para la tienda completa, Alma se asoma por encima del formulario */
 @media (max-width: 980px) {

@@ -120,7 +120,7 @@ export function salesLine(ctx) {
 
 export function welcome(ctx, owner) {
   const urgent = ctx.low[0];
-  return `${greeting()}, ${owner}. ${salesLine(ctx)} ${urgent ? `Ojo, que se está acabando ${urgent.name}.` : "El stock está al día."} ¿En qué te ayudo?`;
+  return `${greeting()}, ${owner}. ${salesLine(ctx)} ${urgent ? `Ojo, que se está acabando ${urgent.name}.` : ctx.state.products.length ? "El stock está al día." : "Tu vitrina está vacía: agrega tus productos en Inventario y partimos."} ¿En qué te ayudo?`;
 }
 
 // Datos cortos para el globo de Alma mientras nadie le habla. Todos salen de los números del día.
@@ -133,7 +133,7 @@ export function tidbits(ctx) {
     low.length > 0 && `Quedan ${qtyLabel(low[0].stock, low[0].unit)} de ${low[0].name}. Pregúntame cuánto encargar.`,
     fiados.total > 0 && `En el cuaderno hay ${clp(fiados.total)} por cobrar. ¿Vemos quién debe?`,
     up && `A ${up.name} le puedes sacar un poquito más. Pregúntame por los precios.`,
-    "Dime “anota dos Cocas” y te dejo la boleta lista.",
+    ctx.state.products.length ? "Dime “anota dos Cocas” y te dejo la boleta lista." : "Escanea un código de barras en Inventario y te ayudo a llenar la vitrina.",
   ].filter(Boolean);
 }
 
@@ -178,6 +178,7 @@ export function answer(raw, ctx) {
   }
 
   if (has(t, "encarg", "falta", "acab", "stock", "pedir", "pedido", "reponer", "queda")) {
+    if (!state.products.length) return { mood: "smile", text: "Todavía no tienes productos anotados. Agrégalos en Inventario y te aviso cuando falten.", link: { to: "/inventario", label: "Ir a Inventario" } };
     if (!low.length) return { mood: "happy", text: "Estamos bien surtidos. Por ahora no hace falta encargar nada." };
     return {
       mood: "surprised",
@@ -187,6 +188,7 @@ export function answer(raw, ctx) {
   }
 
   if (has(t, "precio", "subir", "margen", "caro", "barato", "ajust")) {
+    if (!state.products.length) return { mood: "smile", text: "Primero agrega tus productos con su precio y lo que te cuestan, y ahí te aconsejo.", link: { to: "/inventario", label: "Ir a Inventario" } };
     if (!suggestions.length) return { mood: "smile", text: "Tus precios están bien puestos. No veo nada que te esté haciendo perder plata." };
     const s = suggestions[0];
     return {
@@ -205,6 +207,8 @@ export function answer(raw, ctx) {
   }
 
   if (has(t, "a que hora", "horario", "que hora", "gente", "peak", "movid", "lleno", "cuando viene")) {
+    if (!peak.total) return { mood: "smile", text: "Todavía no llevo suficientes días contigo para saberlo. Anota tus ventas y en una semana te cuento cuál es tu hora fuerte." };
+    if (!state.demo) return { mood: "smile", text: `El mismo día de la semana pasada, lo más movido fue entre las ${peak.hour} y las ${peak.hour + 1}.` };
     return {
       mood: "smile",
       text: `Lo más movido es entre las ${peak.hour} y las ${peak.hour + 1}, cuando los vecinos pasan a comprar para la once. A la hora de almuerzo también se llena, por las bebidas y el pan.`,
@@ -241,7 +245,7 @@ export function answer(raw, ctx) {
     const mood = stats.count === 0 ? "smile" : trend >= 0 ? "happy" : "sad";
     return {
       mood,
-      text: `${salesLine(ctx)} El mismo día de la semana pasada cerraste con ${clp(lastWeekStats.total)}.${trend < 0 && stats.count ? " Tranquilo, que la once todavía puede dar vuelta el día." : ""}`,
+      text: `${salesLine(ctx)}${lastWeekStats.count ? ` El mismo día de la semana pasada cerraste con ${clp(lastWeekStats.total)}.` : ""}${trend < 0 && stats.count ? " Tranquilo, que la once todavía puede dar vuelta el día." : ""}`,
     };
   }
 

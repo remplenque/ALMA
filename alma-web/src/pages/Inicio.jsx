@@ -43,13 +43,15 @@ export function FunctionsSheet({ open, onClose }) {
           ))}
         </div>
         <footer className="sheet-foot">
-          <span className="muted small">Opciones de la demo</span>
+          <span className="muted small">{state.demo ? "Opciones de la demo" : "Opciones"}</span>
           <button className="btn btn-sm btn-paper" onClick={actions.toggleVoice}>
             Voz: {state.voice ? "activada" : "en silencio"}
           </button>
-          <button className="btn btn-sm btn-quiet" onClick={actions.resetDemo}>
-            Reiniciar datos
-          </button>
+          {state.demo && (
+            <button className="btn btn-sm btn-quiet" onClick={actions.resetDemo}>
+              Reiniciar datos
+            </button>
+          )}
         </footer>
       </section>
     </div>

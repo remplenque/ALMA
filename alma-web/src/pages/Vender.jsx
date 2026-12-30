@@ -494,7 +494,7 @@ export default function Vender() {
           </div>
 
           {list.length === 0 ? (
-            <p className="empty">No encontré “{query}”. Revisa cómo está escrito o agrégalo en Inventario.</p>
+            <p className="empty">{!state.products.length ? "Todavía no tienes productos. Agrégalos en Inventario y aparecen aquí para cobrar." : query ? `No encontré “${query}”. Revisa cómo está escrito o agrégalo en Inventario.` : "No hay productos en esta categoría."}</p>
           ) : (
             <div className="product-grid">
               {list.map((p) => (

@@ -80,6 +80,12 @@ Wrangler muestra una dirección `https://alma-web.<subdominio>.workers.dev`. Es 
 
 Cada comando pide el valor en pantalla y publica una versión nueva al tiro.
 
+La base de las cuentas (la misma `DATABASE_URL` de Vercel). Sin ella nadie puede entrar:
+
+```bash
+npx wrangler secret put DATABASE_URL
+```
+
 ```bash
 npx wrangler secret put OPENROUTER_API_KEY
 ```

@@ -1,39 +1,30 @@
-import { Link, useSearchParams } from "react-router";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Eye, EyeSlash, SignIn, Storefront } from "@phosphor-icons/react";
+import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Eye, EyeSlash, SignIn } from "@phosphor-icons/react";
 import { AlmaFace, Logo } from "../components/Brand.jsx";
 import { Mario, Totem, useTalk } from "../components/Tienda.jsx";
 import { markIntroSeen } from "../components/Intro.jsx";
-import { MIN_PASSWORD, useAuth } from "../lib/auth.jsx";
+import { useAuth } from "../lib/auth.jsx";
+import { MAILTO } from "../lib/contacto.js";
 import { unlockAudio } from "../lib/voice.js";
 
-const EMPTY = { storeName: "", owner: "", email: "", password: "" };
-
-// Entrada a Alma: cada almacén tiene su cuenta.
+// Entrada a Alma. Las cuentas las crea el equipo desde la cuenta admin.
 export default function Login() {
-  const { accounts, login, register } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const [form, setForm] = useState(EMPTY);
+  const { login } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [field, setField] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [talking, setTalking] = useState(true);
-  const passRef = useRef(null);
-
-  const creating = params.get("modo") === "crear";
-  const storeName = form.storeName.trim();
-  const picked = !creating && accounts.find((a) => a.email === form.email.trim().toLowerCase());
 
   // Lo que dice Alma cambia con lo que se va escribiendo.
   const line = error
     ? "Uy, algo no calza. Revisemos juntos."
     : field === "password"
       ? showPass ? "Ojo, que se ve la clave." : "No miro, tranquilo."
-      : creating
-        ? form.owner.trim() ? `¡Un gusto, ${form.owner.trim()}!` : storeName ? "¡Qué buen nombre!" : "Cuéntame de tu almacén y partimos."
-        : picked ? `¡Hola, ${picked.store.owner}!` : "¡Hola, casero! ¿Quién atiende hoy?";
-  const rest = error ? "surprised" : field === "password" && !showPass ? "wink" : creating ? "happy" : "smile";
+      : "¡Hola, casero! ¿Quién atiende hoy?";
+  const rest = error ? "surprised" : field === "password" && !showPass ? "wink" : "smile";
   const mood = useTalk(talking && !error, rest);
 
   useEffect(() => {
@@ -56,25 +47,12 @@ export default function Login() {
     setError("");
     setBusy(true);
     try {
-      if (creating) await register(form);
-      else await login(form.email, form.password);
+      await login(form.email, form.password);
       ready();
     } catch (err) {
       setError(err.message);
       setBusy(false);
     }
-  }
-
-  function switchMode(next) {
-    setParams(next === "crear" ? { modo: next } : {}, { replace: true });
-    setError("");
-    setForm((f) => ({ ...EMPTY, email: f.email }));
-  }
-
-  function pick(acc) {
-    setForm((f) => ({ ...f, email: acc.email, password: "" }));
-    setError("");
-    passRef.current?.focus();
   }
 
   return (
@@ -84,10 +62,10 @@ export default function Login() {
 
       <section className="login-shop" aria-hidden="true">
         <div className="shop-sign">
-          <span className="display">{creating ? storeName || "Tu almacén" : picked ? picked.store.name : <Logo />}</span>
+          <span className="display"><Logo /></span>
         </div>
         <div className="login-scene">
-          <Mario happy={creating || Boolean(picked)} />
+          <Mario />
           <Totem mood={mood} />
           <p className="say" key={line}>{line}</p>
         </div>
@@ -99,62 +77,26 @@ export default function Login() {
           <p className="say" key={line}>{line}</p>
         </div>
         <h1 id="login-title" className="display">
-          {creating ? "Crea tu cuenta" : "Entra a tu almacén"}
+          Entra a tu almacén
         </h1>
 
-        <div className="segmented segmented-sm login-tabs" role="tablist" aria-label="Entrar o crear cuenta">
-          <button type="button" role="tab" aria-selected={!creating} className={!creating ? "is-on" : ""} onClick={() => switchMode("entrar")}>
-            Entrar
-          </button>
-          <button type="button" role="tab" aria-selected={creating} className={creating ? "is-on" : ""} onClick={() => switchMode("crear")}>
-            Crear cuenta
-          </button>
-        </div>
-
-        {!creating && accounts.length > 0 && (
-          <div className="login-accounts">
-            <span className="field-label">Cuentas en este equipo</span>
-            <div className="chips">
-              {accounts.map((a) => (
-                <button key={a.id} type="button" className={`chip ${form.email === a.email ? "is-on" : ""}`} onClick={() => pick(a)}>
-                  <Storefront size={18} weight="bold" /> {a.store.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         <form className="form" onSubmit={submit} noValidate>
-          {creating && (
-            <div className="form-row">
-              <label className="field">
-                <span className="field-label">Nombre del almacén</span>
-                <input className="input" value={form.storeName} onChange={set("storeName")} placeholder="Almacén La Esquina" autoComplete="organization" required />
-              </label>
-              <label className="field">
-                <span className="field-label">Tu nombre</span>
-                <input className="input" value={form.owner} onChange={set("owner")} placeholder="Rosa" autoComplete="given-name" required />
-              </label>
-            </div>
-          )}
           <label className="field">
             <span className="field-label">Correo</span>
-            <input className="input" type="email" inputMode="email" value={form.email} onChange={set("email")} placeholder="tucorreo@gmail.com" autoComplete={creating ? "email" : "username"} required />
+            <input className="input" type="email" inputMode="email" value={form.email} onChange={set("email")} placeholder="tucorreo@gmail.com" autoComplete="username" required />
           </label>
           <label className="field">
             <span className="field-label">Contraseña</span>
             <span className="pass">
               <input
-                ref={passRef}
                 className="input"
                 type={showPass ? "text" : "password"}
                 value={form.password}
                 onChange={set("password")}
                 onFocus={() => setField("password")}
                 onBlur={() => setField("")}
-                placeholder={creating ? `Mínimo ${MIN_PASSWORD} caracteres` : "Tu contraseña"}
-                autoComplete={creating ? "new-password" : "current-password"}
-                minLength={creating ? MIN_PASSWORD : undefined}
+                placeholder="Tu contraseña"
+                autoComplete="current-password"
                 required
               />
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setShowPass((v) => !v)} aria-label={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}>
@@ -170,14 +112,13 @@ export default function Login() {
           )}
 
           <button type="submit" className="btn btn-pink btn-lg btn-block" disabled={busy}>
-            {creating ? <ArrowRight size={22} weight="bold" /> : <SignIn size={22} weight="bold" />}
-            {busy ? "Un momentito…" : creating ? "Crear mi cuenta" : "Entrar"}
+            <SignIn size={22} weight="bold" />
+            {busy ? "Un momentito…" : "Entrar"}
           </button>
         </form>
 
-        <p className="muted small login-privacy">
-          {creating && <>Al crear tu cuenta aceptas los <Link to="/terminos">Términos</Link> y la <Link to="/privacidad">Política de privacidad</Link>. </>}
-          Tu cuenta se guarda en este navegador. Si borras los datos del sitio, perderás la cuenta y el almacén.
+        <p className="login-ask">
+          ¿Aún no tienes Alma? <a href={MAILTO}>Escríbenos</a> y te mostramos una demo en vivo.
         </p>
       </section>
       <div className="counter" aria-hidden="true" />

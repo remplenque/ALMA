@@ -236,7 +236,7 @@ export default function Inventario() {
           <button className="btn btn-paper" onClick={() => setAdding(true)}>
             <Plus size={20} weight="bold" /> Agregar producto
           </button>
-          <button className="btn btn-pink" onClick={() => setBuying({})}>
+          <button className="btn btn-pink" onClick={() => setBuying({})} disabled={!state.products.length}>
             <Truck size={22} weight="bold" /> Anotar compra
           </button>
         </div>
@@ -257,7 +257,7 @@ export default function Inventario() {
             <BrandIcon name="megaphone" size={34} />
           </div>
           <div className="stat-value">{low.length}</div>
-          <div className="stat-sub">{low.length ? low.map((p) => p.name).join(", ") : "Todo bien surtido"}</div>
+          <div className="stat-sub">{low.length ? low.map((p) => p.name).join(", ") : state.products.length ? "Todo bien surtido" : "Aún no hay productos"}</div>
         </div>
         <div className="stat">
           <div className="stat-top">
@@ -396,7 +396,15 @@ export default function Inventario() {
               </div>
             );
           })}
-          {list.length === 0 && <p className="empty">Nada por aquí. {onlyLow ? "¡Todo está bien surtido!" : "Prueba otra búsqueda."}</p>}
+          {state.products.length === 0 && (
+            <div className="empty">
+              <p>Tu vitrina está vacía. Agrega lo que vendes: con escanear el código, Alma llena casi todo.</p>
+              <button className="btn btn-pink" onClick={() => setAdding(true)}>
+                <Plus size={20} weight="bold" /> Agregar mi primer producto
+              </button>
+            </div>
+          )}
+          {state.products.length > 0 && list.length === 0 && <p className="empty">Nada por aquí. {onlyLow ? "¡Todo está bien surtido!" : "Prueba otra búsqueda."}</p>}
         </div>
       </section>
 

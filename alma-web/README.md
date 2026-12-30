@@ -55,18 +55,21 @@ Las cabeceras de seguridad están en `vercel.json` (Vercel) y `public/_headers` 
 | Cuaderno de fiados con abonos y recordatorio por WhatsApp | `/fiados` |
 | Resumen del día y cierre con arqueo, comparación con un día promedio y consejo para mañana | `/hoy`, `/cierre` |
 
-Los datos son de ejemplo y se guardan en el navegador. "Ver funciones → Reiniciar datos" vuelve a empezar, y la campana del encabezado ("Simular notificación", en todas las pantallas) muestra un aviso con voz por cada toque (pan, arroz, fiado y vuelve a empezar). Los avisos nunca salen solos, y si Alma está escuchando o hablando, esperan a que termine.
+En las cuentas demo los datos son de ejemplo: "Ver funciones → Reiniciar datos" vuelve a empezar, y la campana del encabezado ("Simular notificación", en todas las pantallas) muestra un aviso con voz por cada toque (pan, arroz, fiado y vuelve a empezar). Los avisos nunca salen solos, y si Alma está escuchando o hablando, esperan a que termine.
 
 ## Cuentas
 
-Sin sesión, la portada está en `/`, el acceso en `/login` y el registro en `/login?modo=crear`. Con sesión, `/` abre el mostrador.
+Nadie se registra solo: la portada y el login llevan a escribir a contacto@soyalma.cl para pedir una demo, y la cuenta la crea el equipo. Hay tres tipos:
 
-- **Demo:** no se ofrece en la portada ni en el login; se pide a contacto@soyalma.cl y se muestra en vivo. Para mostrarla, crea una cuenta: parte con los datos de ejemplo. Los equipos que ya tenían abierta la cuenta demo ("Almacén Don Mario", en `alma:v1`) la conservan hasta cerrar sesión.
-- **Crear cuenta:** nombre del almacén, nombre del dueño, correo y contraseña (mínimo 6). Alma saluda con ese nombre y el almacén aparece en el encabezado, la boleta, los recordatorios de WhatsApp y el contexto del chat. Cada cuenta nueva parte con su propia copia de los datos de ejemplo y desde ahí todo lo que haga queda separado (`alma:v1:<id-de-la-cuenta>`).
+- **Admin:** al entrar ve el panel de cuentas (`src/pages/Admin.jsx`) y no un almacén. Crea cuentas, edita sus datos, cambia contraseñas, las pone en pausa y las elimina. No puede pausarse ni eliminarse a sí misma, y desde el panel no se crean otros admins.
+- **Local:** parte vacía. Compara con sus propias ventas de los últimos días, y si un día queda sin cerrar, se cierra solo a medianoche sin perder las ventas.
+- **Demo:** parte con productos, ventas y vecinos de ejemplo, y tiene "Simular notificación" y "Reiniciar datos".
 
-El botón de la persona en el encabezado ("Tu cuenta") muestra la cuenta abierta y permite **cerrar sesión** para cambiar de almacén. La sesión queda abierta al recargar.
+Las cuentas y sesiones viven en Postgres (Neon): tablas en `db/schema.sql`, servidor en `api/_accounts.js` (`/api/sesion` y `/api/cuentas`), conexión en `DATABASE_URL`. Las contraseñas se guardan con scrypt y la sesión va en una cookie `HttpOnly` de 60 días. Pausar una cuenta o cambiar su contraseña la cierra en todos los equipos.
 
-> Por ahora las cuentas viven **solo en ese equipo** (navegador). La contraseña se guarda cifrada con PBKDF2, pero no es seguridad real: quien tenga el equipo puede ver los datos desde las herramientas del navegador. Para cuentas que funcionen desde cualquier equipo hay que cambiar `src/lib/auth.jsx` por un servidor (por ejemplo Supabase); el resto de la app solo usa `useAuth()`. Crear cuentas con contraseña exige https o `localhost`.
+> El inventario, las ventas y los fiados siguen guardados **solo en cada equipo** (`alma:v1:<id-de-la-cuenta>` en el navegador). Si un local entra desde otro equipo, ahí parte de cero.
+
+En `npm run dev`, sin `DATABASE_URL`, se usa una base en memoria con las cuentas de `scripts/base-local.mjs`. Pruebas: `npm run test:cuentas` (servidor) y `npm run test:acceso` (navegador).
 
 ## Cerebro de Alma (chat con IA)
 

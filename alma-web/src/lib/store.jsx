@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { PRODUCTS, STORE, dateKeyOf, generateDaySales, hourNow, lastWeekSales, pastDays, seedVecinos } from "../data/seed.js";
+import { PRODUCTS, STORE, dateKeyOf, generateDaySales, hourNow, lastWeekSales, pastDays, seedVecinos, weekBefore } from "../data/seed.js";
 import { averageDay, dayStats, vecinoBalance } from "./metrics.js";
 import { setVoiceEnabled } from "./voice.js";
 import { round3, uid } from "./format.js";
@@ -8,21 +8,63 @@ import { buy, editLot, removeLot, setCost, setStock, take, withLots } from "./co
 import { dataKey } from "./auth.jsx";
 
 const VERSION = 1;
+const NONE = [];
 
-function freshState() {
+// Las cuentas demo parten con un almacén de ejemplo en marcha. Las de los locales, vacías.
+function freshState(demo) {
   const dateKey = dateKeyOf();
   return {
     version: VERSION,
+    demo,
     dateKey,
     dayOpen: true,
-    openingCash: 20000,
-    products: PRODUCTS.map(withLots),
-    sales: generateDaySales(dateKey, hourNow()),
-    vecinos: seedVecinos(),
+    openingCash: demo ? 20000 : 0,
+    products: demo ? PRODUCTS.map(withLots) : [],
+    sales: demo ? generateDaySales(dateKey, hourNow()) : [],
+    vecinos: demo ? seedVecinos() : [],
     cart: [],
     history: [],
+    past: [],
     dismissed: { suggestions: [], alerts: [] },
     voice: true,
+    lastClose: null,
+  };
+}
+
+// Las boletas de los últimos días quedan guardadas para comparar con la semana pasada y con un día normal.
+const PAST_DAYS = 8;
+function keepSales(state) {
+  if (!state.sales.length) return state.past;
+  const same = state.past.find((d) => d.dateKey === state.dateKey);
+  const day = { dateKey: state.dateKey, sales: [...state.sales, ...(same?.sales || [])] };
+  return [day, ...state.past.filter((d) => d !== same)].sort((a, b) => b.dateKey.localeCompare(a.dateKey)).slice(0, PAST_DAYS);
+}
+
+function summarize(state, counted) {
+  const stats = dayStats(state.sales);
+  return {
+    dateKey: state.dateKey,
+    closedAt: Date.now(),
+    total: stats.total,
+    profit: stats.profit,
+    count: stats.count,
+    byMethod: stats.byMethod,
+    counted,
+    expectedCash: state.openingCash + stats.byMethod.efectivo,
+  };
+}
+
+// Pasó la medianoche. Si el día anterior quedó sin cerrar, se cierra solo (sin arqueo) y nada se pierde.
+function newDay(state, today) {
+  const pending = !state.demo && state.sales.length > 0;
+  return {
+    ...state,
+    dateKey: today,
+    dayOpen: true,
+    past: state.demo ? [] : keepSales(state),
+    history: pending ? [summarize(state, null), ...state.history] : state.history,
+    sales: state.demo ? generateDaySales(today, hourNow()) : [],
+    dismissed: { ...state.dismissed, alerts: [] },
     lastClose: null,
   };
 }
@@ -35,29 +77,17 @@ function withBarcodes(state) {
 }
 
 // Cada cuenta guarda su almacén en su propia clave (ver dataKey en auth.jsx).
-function loadState(storageKey) {
+function loadState({ storageKey, demo }) {
   try {
     const raw = localStorage.getItem(storageKey);
-    if (!raw) return freshState();
+    if (!raw) return freshState(demo);
     const parsed = withBarcodes(JSON.parse(raw));
-    if (parsed.version !== VERSION) return freshState();
-    const saved = { ...parsed, products: parsed.products.map(withLots) };
+    if (parsed.version !== VERSION) return freshState(demo);
+    const saved = { ...parsed, demo, past: parsed.past || [], products: parsed.products.map(withLots) };
     const today = dateKeyOf();
-    if (saved.dateKey !== today) {
-      // Día nuevo: la demo arranca con el movimiento de hoy hasta esta hora.
-      return {
-        ...saved,
-        dateKey: today,
-        dayOpen: true,
-        sales: generateDaySales(today, hourNow()),
-        cart: [],
-        dismissed: { ...saved.dismissed, alerts: [] },
-        lastClose: null,
-      };
-    }
-    return saved;
+    return saved.dateKey === today ? saved : { ...newDay(saved, today), cart: [] };
   } catch {
-    return freshState();
+    return freshState(demo);
   }
 }
 
@@ -162,26 +192,19 @@ function reducer(state, action) {
       };
 
     case "day/close": {
-      const stats = dayStats(state.sales);
-      const summary = {
-        dateKey: state.dateKey,
-        closedAt: Date.now(),
-        total: stats.total,
-        profit: stats.profit,
-        count: stats.count,
-        byMethod: stats.byMethod,
-        counted: action.counted,
-        expectedCash: state.openingCash + stats.byMethod.efectivo,
-      };
-      return { ...state, dayOpen: false, sales: [], cart: [], history: [summary, ...state.history], lastClose: summary };
+      const summary = summarize(state, action.counted);
+      return { ...state, dayOpen: false, sales: [], cart: [], past: state.demo ? [] : keepSales(state), history: [summary, ...state.history], lastClose: summary };
     }
+    case "day/new":
+      // Una venta a medias espera: el cambio de día se hace cuando la boleta quede libre.
+      return state.dateKey === action.today || state.cart.length ? state : newDay(state, action.today);
     case "day/open":
       return { ...state, dayOpen: true, openingCash: action.openingCash, lastClose: null, dismissed: { ...state.dismissed, alerts: [] } };
 
     case "voice/toggle":
       return { ...state, voice: !state.voice };
     case "demo/reset":
-      return freshState();
+      return freshState(true);
     default:
       return state;
   }
@@ -193,7 +216,7 @@ const ToastContext = createContext(null);
 // Se monta una vez por cuenta (main.jsx le pone key={account.id}): al cambiar de cuenta parte de cero.
 export function StoreProvider({ account, children }) {
   const storageKey = dataKey(account);
-  const [state, rawDispatch] = useReducer(reducer, storageKey, loadState);
+  const [state, rawDispatch] = useReducer(reducer, { storageKey, demo: account.kind === "demo" }, loadState);
   const stateRef = useRef(state);
   stateRef.current = state;
   // El reducer es puro: aplicarlo también sobre la referencia deja el cambio visible al instante
@@ -213,8 +236,24 @@ export function StoreProvider({ account, children }) {
 
   useEffect(() => setVoiceEnabled(state.voice), [state.voice]);
 
-  const lastWeek = useMemo(() => lastWeekSales(state.dateKey), [state.dateKey]);
-  const avgDay = useMemo(() => averageDay(pastDays(state.dateKey)), [state.dateKey]);
+  // Con la app abierta de un día para otro (lo normal en el mostrador), el día cambia solo.
+  useEffect(() => {
+    const check = () => {
+      const today = dateKeyOf();
+      if (stateRef.current.dateKey !== today) dispatch({ type: "day/new", today });
+    };
+    const t = setInterval(check, 30000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [dispatch]);
+
+  // Comparaciones: en la demo son inventadas; en un local, sus propias ventas (vacío si aún no hay).
+  const { demo, dateKey, past } = state;
+  const lastWeek = useMemo(() => (demo ? lastWeekSales(dateKey) : past.find((d) => d.dateKey === weekBefore(dateKey))?.sales || NONE), [demo, dateKey, past]);
+  const avgDay = useMemo(() => averageDay(demo ? pastDays(dateKey) : past.filter((d) => d.dateKey !== dateKey).slice(0, 7).map((d) => d.sales)), [demo, dateKey, past]);
 
   const actions = useMemo(() => {
     const product = (id) => stateRef.current.products.find((p) => p.id === id);
@@ -274,7 +313,7 @@ export function StoreProvider({ account, children }) {
   }, []);
 
   // Nombre del almacén y del dueño de esta cuenta (el horario sigue siendo el de la demo).
-  const store = useMemo(() => ({ ...STORE, ...account.store }), [account.store]);
+  const store = useMemo(() => ({ ...STORE, ...(demo ? {} : { place: "" }), ...account.store }), [demo, account.store]);
 
   const value = useMemo(() => ({ state, actions, lastWeek, avgDay, store }), [state, actions, lastWeek, avgDay, store]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

@@ -116,6 +116,7 @@ export default function Cierre() {
   const avgUntil = avgDay.hourly.reduce((s, h) => s + h.total * Math.max(0, Math.min(1, nowDec - h.hour)), 0);
   const frac = avgDay.total ? Math.max(0.05, avgUntil / avgDay.total) : 1;
   const fullDay = frac > 0.97;
+  const hasAvg = avgDay.total > 0;
   const vsAvg = avgDay.total ? stats.total / (avgDay.total * frac) - 1 : 0;
   const compare = [
     { label: "Vendido", today: stats.total, avg: avgDay.total * frac, fmt: clp },
@@ -138,20 +139,20 @@ export default function Cierre() {
         <div className="big-total">
           <span className="stat-label">Vendiste hoy</span>
           <strong className="display">{clp(stats.total)}</strong>
-          <span className={`vs ${vsAvg >= 0 ? "up" : "down"}`}>
+          {hasAvg && <span className={`vs ${vsAvg >= 0 ? "up" : "down"}`}>
             {vsAvg >= 0 ? "▲" : "▼"} {pct(Math.abs(vsAvg))} {vsAvg >= 0 ? "sobre" : "bajo"} un día normal {fullDay ? `(${clp(avgDay.total)})` : `a esta hora (${clp(avgDay.total * frac)})`}
-          </span>
+          </span>}
         </div>
         <div className="profit">
           <span className="stat-label">Te queda limpio</span>
           <strong className="display">{clp(stats.profit)}</strong>
-          <span>Ya pagada la mercadería: {perLuca(stats.margin)}.</span>
+          <span>{stats.count ? `Ya pagada la mercadería: ${perLuca(stats.margin)}.` : "Lo que queda después de pagar la mercadería."}</span>
         </div>
       </section>
 
-      <section className="card compare">
+      {hasAvg && <section className="card compare">
         <div className="card-head">
-          <SectionTitle title="Hoy contra un día normal" kicker={fullDay ? "Promedio de tus últimos 7 días" : "Promedio de tus últimos 7 días, a esta misma hora"} size="sm" />
+          <SectionTitle title="Hoy contra un día normal" kicker={fullDay ? "Promedio de tus últimos días" : "Promedio de tus últimos días, a esta misma hora"} size="sm" />
           <AlmaFace mood={vsAvg >= 0 ? "happy" : "sad"} size={60} />
         </div>
         <div className="compare-grid">
@@ -173,7 +174,7 @@ export default function Cierre() {
             );
           })}
         </div>
-      </section>
+      </section>}
 
       <div className="cierre-grid">
         <section className="card arqueo">
@@ -244,7 +245,7 @@ export default function Cierre() {
             <SectionTitle title="Movimiento del día" size="sm" />
             {peak.total > 0 && <span className="muted small">Peak: {peak.hour}:00 – {peak.hour + 1}:00</span>}
           </div>
-          <HourlyChart today={stats.hourly} lastWeek={avgDay.hourly} currentHour={new Date().getHours()} compareLabel="Día promedio" />
+          <HourlyChart today={stats.hourly} lastWeek={hasAvg ? avgDay.hourly : null} currentHour={new Date().getHours()} compareLabel="Día promedio" />
         </section>
 
         <section className="card">
@@ -272,8 +273,8 @@ export default function Cierre() {
           <p>
             {low.length
               ? `Antes de abrir, encarga ${low.map((p) => `${qtyLabel(suggestedOrder(p), p.unit)} de ${p.name}`).join(" y ")}. `
-              : "Estás bien surtido para mañana. "}
-            Aparta {clp(reserve)} en el sobre y deja sencillo para la caja. Tu hora fuerte es la once: ten pan fresco desde las 18:00.
+              : state.products.length ? "Estás bien surtido para mañana. " : ""}
+            {reserve > 0 && `Aparta ${clp(reserve)} en el sobre. `}Deja sencillo para la caja. {state.demo && "Tu hora fuerte es la once: ten pan fresco desde las 18:00."}
           </p>
           {low.length > 0 && (
             <Link to="/inventario" className="link-arrow">

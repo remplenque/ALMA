@@ -123,10 +123,10 @@ function runTool(name, args, ctx, out) {
         reserva_sugerida_para_proveedores: Math.round(s.total * RESERVE_RATE),
         mas_vendidos: s.topProducts.slice(0, 5).map((p) => ({ producto: p.name, cantidad: round3(p.qty), total: Math.round(p.total) })),
         ventas_por_hora: s.hourly.filter((h) => h.count).map((h) => ({ hora: h.hour, total: h.total, ventas: h.count })),
-        semana_pasada_a_esta_hora: lwNow,
-        semana_pasada_dia_completo: lw.total,
-        hora_mas_movida_semana_pasada: peakHour(lw.hourly).hour,
-        dia_promedio: { vendido: Math.round(ctx.avgDay.total), ventas: Math.round(ctx.avgDay.count), ganancia: Math.round(ctx.avgDay.profit) },
+        ...(lw.count
+          ? { semana_pasada_a_esta_hora: lwNow, semana_pasada_dia_completo: lw.total, hora_mas_movida_semana_pasada: peakHour(lw.hourly).hour }
+          : { semana_pasada: "Sin datos: no había ventas anotadas ese día" }),
+        ...(ctx.avgDay.total ? { dia_promedio: { vendido: Math.round(ctx.avgDay.total), ventas: Math.round(ctx.avgDay.count), ganancia: Math.round(ctx.avgDay.profit) } } : {}),
       };
     }
 

@@ -1,5 +1,5 @@
-// Lo que pasa antes de gastar crédito: /api/chat y /api/tts son públicos (todavía no hay cuentas en
-// el servidor), así que aquí se corta el uso desde otros sitios y el uso excesivo.
+// Lo que pasa antes de gastar crédito: /api/chat y /api/tts son públicos (no piden
+// sesión), así que aquí se corta el uso desde otros sitios y el uso excesivo.
 //
 // El conteo vive en la memoria de cada instancia: frena a un visitante insistente, pero no es un tope
 // exacto. En Cloudflare se suman los límites de wrangler.jsonc, compartidos entre instancias. El tope
@@ -49,7 +49,7 @@ export function createLimiter({ perMinute, perDay }, now = Date.now) {
 
 // El navegador siempre manda Origin en un POST. Fuera de un navegador se puede falsificar: por eso
 // esto solo evita que otra página use la API de Alma, y el resto lo hacen los límites.
-function sameSite(request) {
+export function sameSite(request) {
   try {
     return new URL(request.headers.get("origin")).host === (request.headers.get("host") || new URL(request.url).host);
   } catch {
@@ -58,7 +58,7 @@ function sameSite(request) {
 }
 
 // Lee el cuerpo sin guardar más de maxBytes, aunque Content-Length mienta o no venga.
-async function readBody(request, maxBytes) {
+export async function readBody(request, maxBytes) {
   if (Number(request.headers.get("content-length")) > maxBytes) return null;
   if (!request.body) return "";
   const reader = request.body.getReader();

@@ -27,9 +27,10 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
     if (intro) { await intro.click(); await page.waitForSelector('.intro', { state: 'detached' }); }
   };
 
-  // La cuenta demo no se ofrece en el login: las pruebas abren su sesión directo.
+  // Cuentas de la base en memoria de npm run dev (scripts/base-local.mjs).
+  const signIn = (email, password) => page.evaluate((body) => fetch('/api/sesion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then(r => r.json()).then(r => localStorage.setItem('alma:cuenta:v2', JSON.stringify(r.account))), JSON.stringify({ email, password }));
   const enterDemo = async () => {
-    await page.evaluate(() => localStorage.setItem('alma:session:v1', JSON.stringify({ accountId: 'demo' })));
+    await signIn('demo@local.test', 'demo-local');
     await page.goto(BASE + '/hoy', { waitUntil: 'networkidle' });
     return page.waitForSelector('.site-header', { timeout: 5000 }).then(() => true).catch(() => false);
   };
@@ -38,9 +39,10 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   ok('Portada pública', await page.isVisible('.landing h1'));
   await page.click('.landing header a[href="/login"]');
+  await page.waitForSelector('.login', { timeout: 5000 }).catch(() => {});
   const gated = await page.evaluate(() => ({ login: !!document.querySelector('.login'), app: !!document.querySelector('.face-btn, .intro') }));
   ok('Login: sin sesión se muestra el login y no la app', gated.login && !gated.app);
-  ok('Login: no ofrece entrar a la demo', !/demo/i.test(await page.innerText('.login')));
+  ok('Login: no ofrece crear cuenta, solo escribirnos', !/crear/i.test(await page.innerText('.login')) && await page.isVisible('.login-ask a[href^="mailto:"]'));
   ok('Con la sesión abierta se entra directo a la app', await enterDemo() && !(await page.$('.login')));
 
   // ---------- Intro: logo animado de Alma; al tocarlo se entra a hablarle ----------
@@ -77,7 +79,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await skipIntro();
   await page.waitForTimeout(600);
-  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('alma:v1')); s.voice = false; localStorage.setItem('alma:v1', JSON.stringify(s)); });
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('alma:v1:demo')); s.voice = false; localStorage.setItem('alma:v1:demo', JSON.stringify(s)); });
   await page.reload({ waitUntil: 'networkidle' });
   await skipIntro();
   await page.click('text=¿Cuánto gané limpio hoy?');
@@ -87,7 +89,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   for (let i = 0; i < 6; i++) { frames.add(await page.evaluate(() => document.querySelector('.face-btn .alma-mouth path:nth-of-type(4)')?.getAttribute('d'))); await page.waitForTimeout(90); }
   ok('R1 Al hablar, la boca de Alma se anima', m1.speaking && m1.opacity === '1' && frames.size > 2, `speaking=${m1.speaking} opacity=${m1.opacity} posiciones de boca distintas=${frames.size}`);
   // Con voz activada pero sin voces en el equipo (caso de este navegador de pruebas), igual debe moverse.
-  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('alma:v1')); s.voice = true; localStorage.setItem('alma:v1', JSON.stringify(s)); });
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('alma:v1:demo')); s.voice = true; localStorage.setItem('alma:v1:demo', JSON.stringify(s)); });
   await page.reload({ waitUntil: 'networkidle' });
   await skipIntro();
   await page.click('text=¿Qué tengo que encargar?');
@@ -103,7 +105,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   const spoken = await page.evaluate(async () => {
     const { answer, buildContext, SUGGESTED_QUESTIONS } = await import('/src/lib/alma.js');
     const { lastWeekSales } = await import('/src/data/seed.js');
-    const state = JSON.parse(localStorage.getItem('alma:v1'));
+    const state = JSON.parse(localStorage.getItem('alma:v1:demo'));
     const ctx = buildContext({ state, lastWeek: lastWeekSales(state.dateKey) });
     const extra = ['hola', 'qué falta', 'cuánto me debe gladys', 'anota dos cocas y un pan', 'qué es lo más vendido', 'cuánto hay en la caja'];
     return [...SUGGESTED_QUESTIONS, ...extra].map(q => answer(q, ctx).text);
@@ -131,11 +133,11 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   ok('R5 Push 2: ajustar precio arroz Banquete', /Arroz Banquete/i.test(p2 || ''), p2);
   const btn = await page.$eval('.push .btn-pink', e => e.innerText);
   await page.click('.push .btn-pink');
-  const arroz = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).products.find(p => p.id === 'p13').price);
+  const arroz = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1:demo')).products.find(p => p.id === 'p13').price);
   ok('R5 Acción del push aplica el cambio', clp(btn) === arroz, `${btn} → precio guardado $${arroz}`);
 
   // ---------- 4) Inventario: se descuenta solo y se pueden sumar unidades ----------
-  const stockOf = () => page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).products.find(p => p.id === 'p1').stock);
+  const stockOf = () => page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1:demo')).products.find(p => p.id === 'p1').stock);
   const before = await stockOf();
   await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
   await page.fill('#voice-input', 'dos cocas y medio kilo de marraqueta');
@@ -162,7 +164,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   await buyField('O el total pagado').fill('4.500');
   await page.click('dialog[open] >> text=Guardar compra');
   await page.waitForTimeout(200);
-  const salsa = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).products.find(p => p.id === 'p15'));
+  const salsa = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1:demo')).products.find(p => p.id === 'p15'));
   ok('R4 Cada compra se guarda aparte con su costo', salsa.lots.length === 2 && salsa.lots[0].cost === 390 && salsa.lots[1].cost === 450 && salsa.cost === 450, salsa.lots.map(l => `${l.left} u a $${l.cost}`).join(' + '));
   const fifo = await page.evaluate(async (p) => { const { take } = await import('/src/lib/compras.js'); const r = take(p, p.lots[0].left + 3); return { spent: r.spent, want: p.lots[0].left * 390 + 3 * 450, left: r.product.stock }; }, salsa);
   ok('R4 La ganancia usa lo que costó cada unidad', fifo.spent === fifo.want && fifo.left === 7, `$${fifo.spent}`);
@@ -194,14 +196,14 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
   // ---------- 2b) Código de barras: lector USB (teclado rápido + Enter) e Inventario ----------
   await page.goto(BASE + '/brand/favicon.png');
-  await page.evaluate(() => localStorage.removeItem('alma:v1'));
+  await page.evaluate(() => localStorage.removeItem('alma:v1:demo'));
   await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
   await page.waitForSelector('.product-tile');
   await page.waitForTimeout(500);
   await page.keyboard.type('7801481114698', { delay: 5 });
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
-  const cartAfterScan = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).cart);
+  const cartAfterScan = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1:demo')).cart);
   ok('R2 Código de barras: un lector USB anota el producto (Arroz Banquete)', cartAfterScan.length === 1 && cartAfterScan[0].id === 'p13', JSON.stringify(cartAfterScan));
   await page.keyboard.type('7805551234569', { delay: 5 });
   await page.keyboard.press('Enter');
@@ -271,22 +273,25 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   await page.goto(BASE + '/hoy', { waitUntil: 'networkidle' });
   ok('Cuentas: "Tu cuenta → Cerrar sesión" vuelve al login', await logout());
   const email = `prueba${Date.now()}@alma.cl`;
-  await page.click('.login-tabs >> text=Crear cuenta');
-  await page.fill('input[autocomplete="organization"]', 'Almacén La Prueba');
-  await page.fill('input[autocomplete="given-name"]', 'Rosa');
+  await signIn('admin@local.test', 'admin-local');
+  await page.evaluate((body) => fetch('/api/cuentas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }), JSON.stringify({ kind: 'demo', storeName: 'Almacén La Prueba', owner: 'Rosa', email, password: 'clave123' }));
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.adm-list', { timeout: 5000 }).catch(() => {});
+  ok('Cuentas: el admin ve su panel y no el almacén', await page.isVisible('.adm-list') && !(await page.$('.main-nav')));
+  await page.click('text=Cerrar sesión');
+  await page.waitForSelector('.login');
   await page.fill('input[type="email"]', email);
   await page.fill('input[type="password"]', 'clave123');
   await page.click('.login-card button[type="submit"]');
-  await page.waitForSelector('.site-header', { timeout: 8000 }).catch(() => {});
+  await page.waitForSelector('.main-nav', { timeout: 8000 }).catch(() => {});
   const created = await page.evaluate(() => {
-    const id = JSON.parse(localStorage.getItem('alma:session:v1'))?.accountId;
-    const acc = JSON.parse(localStorage.getItem('alma:accounts:v1') || '[]').find(a => a.id === id);
-    return { name: document.querySelector('.store-meta strong')?.innerText, id, plain: JSON.stringify(acc || {}).includes('clave123'), hasData: !!localStorage.getItem('alma:v1:' + id) };
+    const id = JSON.parse(localStorage.getItem('alma:cuenta:v2'))?.id;
+    return { name: document.querySelector('.store-meta strong')?.innerText, id, plain: JSON.stringify(localStorage).includes('clave123'), hasData: !!localStorage.getItem('alma:v1:' + id) };
   });
-  ok('Cuentas: crear cuenta entra con el nombre de su almacén', created.name === 'Almacén La Prueba', created.name);
-  ok('Cuentas: datos guardados aparte de la demo, sin la contraseña en texto plano', created.hasData && !created.plain && created.id !== 'demo');
+  ok('Cuentas: la cuenta creada entra con el nombre de su almacén', created.name === 'Almacén La Prueba', created.name);
+  ok('Cuentas: datos guardados aparte de la demo, sin la contraseña en el navegador', created.hasData && !created.plain && created.id !== 'demo');
   await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
-  const demoCart = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).cart.length);
+  const demoCart = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1:demo')).cart.length);
   await page.click('.product-tile:has-text("Coca-Cola 350 ml")');
   await page.waitForTimeout(200);
   const ownCart = await page.evaluate((id) => JSON.parse(localStorage.getItem('alma:v1:' + id)).cart.length, created.id);
@@ -301,13 +306,13 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   ok('Cuentas: con la contraseña correcta vuelve a su almacén', back === 'Almacén La Prueba', back);
   await logout();
   await enterDemo();
-  const demo = await page.evaluate(() => ({ name: document.querySelector('.store-meta strong')?.innerText, cart: JSON.parse(localStorage.getItem('alma:v1')).cart.length }));
+  const demo = await page.evaluate(() => ({ name: document.querySelector('.store-meta strong')?.innerText, cart: JSON.parse(localStorage.getItem('alma:v1:demo')).cart.length }));
   ok('Cuentas: la demo conserva lo suyo, sin mezclarse con la otra cuenta', demo.name === 'Almacén Don Mario' && ownCart === 1 && demo.cart === demoCart, `${demo.name}; boleta de la otra cuenta ${ownCart}, boleta demo ${demoCart} → ${demo.cart}`);
 
   // ---------- Responsive: sin scroll horizontal ----------
   const routes = ['/', '/vender', '/inventario', '/fiados', '/hoy', '/cierre'];
   const loginFits = async () => {
-    await page.evaluate(() => localStorage.removeItem('alma:session:v1'));
+    await page.evaluate(() => localStorage.removeItem('alma:cuenta:v2'));
     await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await enterDemo();

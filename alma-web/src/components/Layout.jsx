@@ -33,16 +33,22 @@ function AccountModal({ open, onClose }) {
   const { account, logout } = useAuth();
   const { store } = useStore();
   const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const demo = account.kind === "demo";
 
-  function leave() {
+  async function leave() {
     stop();
-    onClose();
-    navigate("/login", { replace: true });
-    logout();
+    setError("");
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (e) {
+      setError(e.message);
+    }
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Tu cuenta" kicker={account.demo ? "Cuenta demo · datos de ejemplo" : "Cuenta de este equipo"} size="sm">
+    <Modal open={open} onClose={onClose} title="Tu cuenta" kicker={demo ? "Cuenta demo · datos de ejemplo" : "Cuenta de tu almacén"} size="sm">
       <div className="account-card">
         <AlmaFace mood="smile" size={84} animate={false} alt="" />
         <div>
@@ -52,13 +58,14 @@ function AccountModal({ open, onClose }) {
         </div>
       </div>
       <p className="muted small account-note">
-        {account.demo
-          ? "La cuenta demo es para mostrar Alma. Si cierras la sesión, para volver a entrar necesitas una cuenta."
-          : "Los datos de tu almacén se guardan en este equipo, separados de las demás cuentas."}
+        {demo
+          ? "Esta cuenta es para mostrar Alma: lo que anotes se queda en este equipo."
+          : "Tu inventario, ventas y fiados se guardan en este equipo. Si entras desde otro, ahí partes de cero."}
       </p>
       <p className="small account-note">
         <Link to="/privacidad" onClick={onClose}>Privacidad</Link> · <Link to="/terminos" onClick={onClose}>Términos</Link>
       </p>
+      {error && <p className="login-error" role="alert">{error}</p>}
       <button className="btn btn-ink btn-block" onClick={leave}>
         <SignOut size={22} weight="bold" /> Cerrar sesión
       </button>
@@ -68,6 +75,7 @@ function AccountModal({ open, onClose }) {
 
 function Header() {
   const { state, actions, store } = useStore();
+  const { account: me } = useAuth();
   const [account, setAccount] = useState(false);
   const now = useClock();
 
@@ -99,14 +107,16 @@ function Header() {
             </span>
           </Link>
           {/* Botón de la demo: muestra un aviso de Alma por toque, desde cualquier pantalla. */}
-          <button
-            className="icon-btn"
-            onClick={() => window.dispatchEvent(new Event("alma:demo-push"))}
-            aria-label="Simular notificación"
-            title="Simular notificación"
-          >
-            <BellRinging size={22} weight="bold" />
-          </button>
+          {me.kind === "demo" && (
+            <button
+              className="icon-btn"
+              onClick={() => window.dispatchEvent(new Event("alma:demo-push"))}
+              aria-label="Simular notificación"
+              title="Simular notificación"
+            >
+              <BellRinging size={22} weight="bold" />
+            </button>
+          )}
           <button
             className="icon-btn"
             onClick={actions.toggleVoice}

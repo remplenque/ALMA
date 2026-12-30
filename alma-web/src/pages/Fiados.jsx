@@ -219,6 +219,7 @@ export default function Fiados() {
 
       <div className="fiados-grid">
         <section className="notebook" aria-label="Vecinos">
+          {!sorted.length && <p className="empty">El cuaderno está en blanco. Anota al primer vecino que te pida fiado.</p>}
           <ul>
             {sorted.map((v) => {
               const bal = vecinoBalance(v);

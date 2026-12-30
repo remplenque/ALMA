@@ -12,6 +12,7 @@ import Fiados from "./pages/Fiados.jsx";
 import Cierre from "./pages/Cierre.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Login from "./pages/Login.jsx";
+import Admin from "./pages/Admin.jsx";
 import Landing from "./pages/Landing.jsx";
 import { Privacy, Terms } from "./pages/Legal.jsx";
 import "@fontsource/anton/latin.css";
@@ -23,6 +24,7 @@ import "./styles/tienda.css";
 import "./styles/landing.css";
 import "./styles/login.css";
 import "./styles/legal.css";
+import "./styles/admin.css";
 
 const router = createBrowserRouter([
   { path: "/privacidad", element: <Privacy /> },
@@ -51,6 +53,7 @@ function Access() {
     if (pathname === "/login") return <Login />;
     return <Navigate to="/login" replace />;
   }
+  if (account.kind === "admin") return <Admin />;
   return (
     <StoreProvider key={account.id} account={account}>
       <ToastProvider><Layout /></ToastProvider>

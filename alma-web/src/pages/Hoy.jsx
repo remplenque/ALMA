@@ -58,11 +58,24 @@ export default function Hoy() {
   const headline =
     stats.count === 0
       ? "Partamos el día con todo"
-      : trend >= 0
+      : !ctx.lastWeekNow
+        ? "El día va tomando forma"
+        : trend >= 0
         ? `Vamos ${pct(trend)} arriba de la semana pasada`
         : `Vamos ${pct(-trend)} bajo la semana pasada`;
 
   const recs = [
+    !state.products.length && {
+      key: "partir",
+      icon: "basket",
+      title: "Arma tu vitrina",
+      text: "Agrega lo que vendes con su precio y lo que te cuesta. Con eso ya puedes cobrar y ver tu ganancia.",
+      action: (
+        <Link className="btn btn-sm btn-pink" to="/inventario">
+          Agregar productos
+        </Link>
+      ),
+    },
     ...low.map((p) => ({
       key: `low-${p.id}`,
       icon: "megaphone",
@@ -105,7 +118,7 @@ export default function Hoy() {
           ),
         }
       : null,
-    {
+    stats.total > 0 && {
       key: "sobre",
       icon: "bills",
       title: `Aparta ${clp(stats.total * RESERVE_RATE)} para proveedores`,
@@ -129,7 +142,7 @@ export default function Hoy() {
           </p>
           <h1 className="display hoy-title">{headline}</h1>
           <p className="lead">
-            {salesLine(ctx)} {low.length ? `Lo único urgente: ${low.map((p) => `${p.name} (${qtyLabel(p.stock, p.unit)})`).join(", ")}.` : "El stock está al día."}
+            {salesLine(ctx)} {!state.products.length ? "Agrega tus productos y yo te aviso cuando se estén acabando." : low.length ? `Lo único urgente: ${low.map((p) => `${p.name} (${qtyLabel(p.stock, p.unit)})`).join(", ")}.` : "El stock está al día."}
           </p>
           <div className="hero-actions">
             <Link to="/vender" className="btn btn-pink btn-lg">
@@ -150,13 +163,13 @@ export default function Hoy() {
           tone="ink"
           sub={
             <>
-              {trend >= 0 ? <TrendUp size={16} weight="bold" /> : <TrendDown size={16} weight="bold" />}
+              {ctx.lastWeekNow > 0 && (trend >= 0 ? <TrendUp size={16} weight="bold" /> : <TrendDown size={16} weight="bold" />)}
               {ctx.lastWeekNow ? `${trend >= 0 ? "+" : "−"}${pct(Math.abs(trend))} vs. semana pasada a esta hora` : "Sin comparación aún"}
             </>
           }
         />
-        <Stat label="Ganancia limpia" value={clp(stats.profit)} icon="coins" sub={`Ya descontada la mercadería: ${perLuca(stats.margin)}`} />
-        <Stat label="Ventas" value={stats.count} icon="cart" sub={`Cada cliente gasta ${clp(stats.avgTicket)} en promedio`} />
+        <Stat label="Ganancia limpia" value={clp(stats.profit)} icon="coins" sub={stats.count ? `Ya descontada la mercadería: ${perLuca(stats.margin)}` : "Lo que queda después de pagar la mercadería"} />
+        <Stat label="Ventas" value={stats.count} icon="cart" sub={stats.count ? `Cada cliente gasta ${clp(stats.avgTicket)} en promedio` : "La primera está por venir"} />
         <Stat label="Fiado por cobrar" value={clp(fiados.total)} icon="notebook" sub={`${fiados.count} vecinos en el cuaderno`} tone={fiados.total > 0 ? "pink" : undefined} />
       </section>
 
@@ -166,6 +179,7 @@ export default function Hoy() {
             <SectionTitle title="Lo que Alma te recomienda" size="sm" />
             <AlmaFace mood="wink" size={48} animate={false} alt="" />
           </div>
+          {recs.length === 0 && <p className="empty">Todo en orden por ahora. Cuando haya algo que mirar, te lo cuento aquí.</p>}
           <ul className="recs">
             {recs.map((r) => (
               <li key={r.key} className="rec">
@@ -183,10 +197,10 @@ export default function Hoy() {
         <section className="card">
           <div className="card-head">
             <SectionTitle title="Movimiento por hora" size="sm" />
-            <span className="muted small">Semana pasada: {clp(lw.total)}</span>
+            {lw.count > 0 && <span className="muted small">Semana pasada: {clp(lw.total)}</span>}
           </div>
-          <HourlyChart today={stats.hourly} lastWeek={lw.hourly} currentHour={nowHour} />
-          <p className="script note">Tu peak es la once: no dejes la vitrina del pan vacía después de las 18:00.</p>
+          <HourlyChart today={stats.hourly} lastWeek={lw.count > 0 ? lw.hourly : null} currentHour={nowHour} />
+          {state.demo && <p className="script note">Tu peak es la once: no dejes la vitrina del pan vacía después de las 18:00.</p>}
         </section>
       </div>
 

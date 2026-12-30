@@ -1,0 +1,35 @@
+/* Panel de la cuenta admin */
+.admin .header-row { justify-content: space-between; }
+.admin .header-row > .btn { margin-left: auto; }
+.adm-error { margin-bottom: 18px; }
+.adm-hint { margin: 8px 0 0; }
+.adm-list { margin: 16px 0 0; padding: 0; list-style: none; }
+.adm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 16px 0;
+  border-top: 2px solid var(--line);
+}
+.adm-row.is-paused .adm-who { opacity: 0.55; }
+.adm-who { display: flex; flex-direction: column; min-width: 0; }
+.adm-who strong { font-size: 1.12rem; }
+.adm-who span { color: var(--ink-mute); overflow-wrap: anywhere; }
+.adm-state, .adm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm-actions { justify-content: flex-end; }
+.adm-pass { display: flex; gap: 10px; }
+.adm-pass .input { min-width: 0; font-weight: 800; letter-spacing: 0.02em; }
+.adm-pass .btn { flex: none; }
+.adm-creds { margin: 0; padding: 6px 18px; border: 2px solid var(--ink); border-radius: var(--r-md); background: var(--paper); }
+.adm-creds > div { padding: 10px 0; }
+.adm-creds > div + div { border-top: 2px dashed var(--line); }
+.adm-creds dt { font-size: 0.88rem; font-weight: 700; color: var(--ink-mute); }
+.adm-creds dd { margin: 0; font-size: 1.15rem; font-weight: 850; overflow-wrap: anywhere; user-select: all; }
+@media (max-width: 1080px) {
+  .adm-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .adm-row { grid-template-columns: minmax(0, 1fr); }
+}

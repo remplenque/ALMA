@@ -52,8 +52,8 @@
 .landing nav .sign.sign { min-height: 46px; padding: 6px 18px; font-size: 16px; box-shadow: none; background: var(--ink); }
 .landing :is(.sign, .write-us):hover { transform: translateY(-3px); }
 .landing :is(.sign, .write-us):active { transform: translate(3px, 3px); box-shadow: none; }
-.landing .write-us { padding: 8px 20px; gap: 12px; line-height: 1.2; text-align: left; }
-.write-us svg { flex: none; color: var(--pink); }
+.landing .write-us { background: var(--pink); color: #fff; padding: 8px 20px; gap: 12px; line-height: 1.2; text-align: left; }
+.write-us svg { flex: none; }
 .write-us small { display: block; font-size: 15px; font-weight: 750; }
 .landing .actions { gap: 16px; flex-wrap: wrap; align-items: stretch; }
 .landing .blurb { margin: 12px 0 0; font-size: clamp(18px, 1.6vw, 22px); font-weight: 650; }
@@ -582,7 +582,7 @@
   .landing > footer { flex-direction: column; text-align: center; }
 }
 @media (max-width: 370px) {
-  .landing .write-us { padding-inline: 12px; gap: 9px; }
+  .landing .write-us { background: var(--pink); color: #fff; padding-inline: 12px; gap: 9px; }
   .write-us small { font-size: 14px; }
   .landing > header { padding-inline: 12px; }
   .landing header .logo { width: 58px; }
