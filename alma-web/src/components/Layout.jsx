@@ -76,7 +76,7 @@ function Header({ home }) {
   useEffect(() => setOpen(false), [location.pathname]);
 
   return (
-    <header className={`site-header ${home ? "is-home" : ""}`}>
+    <header className="site-header">
       <div className="container header-row">
         <Link to="/" className="header-logo" aria-label="Alma, inicio">
           <Logo />
@@ -203,6 +203,7 @@ export default function Layout() {
         Saltar al contenido
       </a>
       <Header home={home} />
+      <div className="awning" aria-hidden="true" />
       <Push />
       <main id="contenido" className="site-main">
         <Outlet />

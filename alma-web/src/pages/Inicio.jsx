@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Keyboard, Microphone, MicrophoneSlash, PaperPlaneRight, SquaresFour, X } from "@phosphor-icons/react";
-import AlmaLive from "../components/AlmaLive.jsx";
+import { AlmaStage, CounterGoods, Words, useIdleGesture, useTicker } from "../components/AlmaScene.jsx";
 import { BrandIcon } from "../components/Brand.jsx";
+import { Wave } from "../components/Tienda.jsx";
 import { useStore } from "../lib/store.jsx";
-import { SUGGESTED_QUESTIONS, answer, buildContext, welcome } from "../lib/alma.js";
+import { SUGGESTED_QUESTIONS, answer, buildContext, tidbits, welcome } from "../lib/alma.js";
 import { askAlma } from "../lib/agent.js";
 import { say, stop, unlockAudio, useListener, useSpeech } from "../lib/voice.js";
 
@@ -115,21 +116,22 @@ export default function Inicio() {
   }
 
   const homeSpeaking = speech.speaking && speech.source === "home";
-  const mood = mic.listening || thinking ? "neutral" : bubble.mood;
+  const quiet = !mic.listening && !thinking && !homeSpeaking && !sheet;
+  const gesture = useIdleGesture(quiet);
+  const mood = mic.listening || thinking ? "neutral" : gesture || bubble.mood;
+
+  // Antes de conversar, el globo va contando cosas del almacén. Con la primera pregunta se queda quieto.
+  const fresh = !heard && !mic.listening;
+  const tick = useTicker(quiet && !typing, 4500);
+  const hint = quiet && !typing ? tick % SUGGESTED_QUESTIONS.length : -1;
+  const lines = useMemo(() => [bubble.text, ...tidbits(ctx)], [bubble.text, ctx]);
+  const line = fresh ? lines[Math.floor(tick / 2) % lines.length] : bubble.text;
   const status = mic.listening ? "Te escucho… tócame de nuevo cuando termines" : thinking ? "Déjame ver tus números…" : homeSpeaking ? "" : "Tócame para hablar";
 
   return (
     <div className="inicio">
       <div className="inicio-stage">
-        <button
-          className={`face-btn ${mic.listening ? "is-listening" : ""}`}
-          onClick={talk}
-          aria-label={mic.listening ? "Dejar de escuchar" : "Hablar con Alma"}
-          aria-pressed={mic.listening}
-        >
-          <span className="face-ring" aria-hidden="true" />
-          <AlmaLive mood={mood} size="var(--face-size)" listening={mic.listening} source="home" />
-        </button>
+        <AlmaStage mood={mood} listening={mic.listening} speaking={homeSpeaking} onTalk={talk} />
 
         <div className="inicio-talk">
           {(mic.listening ? mic.partial : heard) && (
@@ -137,7 +139,7 @@ export default function Inicio() {
               <span>Tú</span> {mic.listening ? mic.partial : heard}
             </p>
           )}
-          <div className={`speech ${thinking ? "is-thinking" : ""}`} aria-live="polite">
+          <div className={`speech ${thinking ? "is-thinking" : ""}`} aria-live={fresh ? "off" : "polite"}>
             {thinking ? (
               <span className="typing" aria-label="Alma está pensando">
                 <i />
@@ -146,7 +148,10 @@ export default function Inicio() {
               </span>
             ) : (
               <>
-                <p>{bubble.text}</p>
+                <div className="speech-text">
+                  {fresh && <p className="speech-size" aria-hidden="true">{bubble.text}</p>}
+                  <Words text={line} />
+                </div>
                 {bubble.link && (
                   <button className="link-arrow" onClick={() => navigate(bubble.link.to)}>
                     {bubble.link.label} <ArrowRight size={16} weight="bold" />
@@ -156,55 +161,62 @@ export default function Inicio() {
             )}
             <span className="script speech-sign">—Alma</span>
           </div>
-          {status && <p className="talk-status">{status}</p>}
+          <p className="talk-status">
+            {(mic.listening || homeSpeaking) && <Wave bars={7} />}
+            {status}
+          </p>
+
+          <div className="inicio-actions">
+            <button className={`btn btn-lg ${mic.listening ? "btn-ink" : "btn-pink"}`} onClick={talk}>
+              {mic.listening ? <MicrophoneSlash size={24} weight="bold" /> : <Microphone size={24} weight="bold" />}
+              {mic.listening ? "Listo" : "Háblame"}
+            </button>
+            <button className="btn btn-lg btn-paper" onClick={() => setSheet(true)}>
+              <SquaresFour size={24} weight="bold" /> Ver funciones
+            </button>
+            <button className="icon-btn icon-btn-lg" onClick={() => setTyping((t) => !t)} aria-label="Escribirle a Alma" aria-pressed={typing}>
+              <Keyboard size={24} weight="bold" />
+            </button>
+          </div>
+
+          {mic.error && <p className="talk-error">{mic.error}</p>}
+
+          {typing && (
+            <form
+              className="inicio-type"
+              onSubmit={(e) => {
+                e.preventDefault();
+                unlockAudio();
+                reply(text);
+              }}
+            >
+              <input className="input" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Escríbele a Alma…" aria-label="Mensaje para Alma" />
+              <button type="submit" className="icon-btn icon-btn-ink" disabled={!text.trim()} aria-label="Enviar">
+                <PaperPlaneRight size={20} weight="bold" />
+              </button>
+            </form>
+          )}
+
+          <CounterGoods cart={state.cart} products={state.products} />
         </div>
       </div>
 
-      <div className="inicio-actions">
-        <button className={`btn btn-lg ${mic.listening ? "btn-ink" : "btn-pink"}`} onClick={talk}>
-          {mic.listening ? <MicrophoneSlash size={24} weight="bold" /> : <Microphone size={24} weight="bold" />}
-          {mic.listening ? "Listo" : "Háblame"}
-        </button>
-        <button className="btn btn-lg btn-paper" onClick={() => setSheet(true)}>
-          <SquaresFour size={24} weight="bold" /> Ver funciones
-        </button>
-        <button className="icon-btn icon-btn-lg" onClick={() => setTyping((t) => !t)} aria-label="Escribirle a Alma" aria-pressed={typing}>
-          <Keyboard size={24} weight="bold" />
-        </button>
-      </div>
-
-      {mic.error && <p className="talk-error">{mic.error}</p>}
-
-      {typing && (
-        <form
-          className="inicio-type"
-          onSubmit={(e) => {
-            e.preventDefault();
-            unlockAudio();
-            reply(text);
-          }}
-        >
-          <input className="input" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Escríbele a Alma…" aria-label="Mensaje para Alma" />
-          <button type="submit" className="icon-btn icon-btn-ink" disabled={!text.trim()} aria-label="Enviar">
-            <PaperPlaneRight size={20} weight="bold" />
-          </button>
-        </form>
-      )}
-
-      <div className="chips inicio-chips" aria-label="Preguntas frecuentes">
-        {SUGGESTED_QUESTIONS.map((q) => (
-          <button
-            key={q}
-            className="chip"
-            onClick={() => {
-              unlockAudio();
-              reply(q);
-            }}
-            disabled={thinking}
-          >
-            {q}
-          </button>
-        ))}
+      <div className="inicio-counter">
+        <div className="chips inicio-chips" aria-label="Preguntas frecuentes">
+          {SUGGESTED_QUESTIONS.map((q, i) => (
+            <button
+              key={q}
+              className={`chip ${i === hint ? "is-hint" : ""}`}
+              onClick={() => {
+                unlockAudio();
+                reply(q);
+              }}
+              disabled={thinking}
+            >
+              {q}
+            </button>
+          ))}
+        </div>
       </div>
 
       <FunctionsSheet open={sheet} onClose={() => setSheet(false)} />

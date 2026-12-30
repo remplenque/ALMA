@@ -189,3 +189,13 @@
 .burst strong { font-weight: 400; font-size: 32cqw; }
 .burst-paper p { color: var(--ink); transform: rotate(-7deg); }
 .burst-paper strong { color: var(--pink); font-size: 24cqw; -webkit-text-stroke: 1.2cqw var(--ink); paint-order: stroke fill; }
+
+/* Los rayos de la portada, en un disco detrás de Alma */
+.sun {
+  position: absolute;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--pink);
+}
+.sun .rays::before { width: 160%; height: 160%; margin: -80%; }

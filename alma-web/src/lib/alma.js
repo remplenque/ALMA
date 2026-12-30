@@ -123,6 +123,20 @@ export function welcome(ctx, owner) {
   return `${greeting()}, ${owner}. ${salesLine(ctx)} ${urgent ? `Ojo, que se está acabando ${urgent.name}.` : "El stock está al día."} ¿En qué te ayudo?`;
 }
 
+// Datos cortos para el globo de Alma mientras nadie le habla. Todos salen de los números del día.
+export function tidbits(ctx) {
+  const { stats, low, fiados, suggestions } = ctx;
+  const top = stats.topProducts[0];
+  const up = suggestions.find((s) => s.kind === "subir");
+  return [
+    top && `Lo que más se ha movido hoy: ${top.name}.`,
+    low.length > 0 && `Quedan ${qtyLabel(low[0].stock, low[0].unit)} de ${low[0].name}. Pregúntame cuánto encargar.`,
+    fiados.total > 0 && `En el cuaderno hay ${clp(fiados.total)} por cobrar. ¿Vemos quién debe?`,
+    up && `A ${up.name} le puedes sacar un poquito más. Pregúntame por los precios.`,
+    "Dime “anota dos Cocas” y te dejo la boleta lista.",
+  ].filter(Boolean);
+}
+
 export function answer(raw, ctx) {
   const t = normalize(raw);
   const { state, stats, low, suggestions, fiados, peak, lastWeekStats, trend } = ctx;

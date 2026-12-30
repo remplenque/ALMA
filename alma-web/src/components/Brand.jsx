@@ -57,10 +57,21 @@ export function AlmaFace({ mood = "smile", size = 120, className = "", alt, anim
   );
 }
 
+// Los títulos de página destacan la última palabra, igual que los de la portada.
+function popLast(title) {
+  const cut = title.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {title.slice(0, cut)}
+      <em className="pop">{title.slice(cut)}</em>
+    </>
+  );
+}
+
 export function SectionTitle({ title, kicker, as: Tag = "h2", size = "md", className = "" }) {
   return (
     <div className={`section-title st-${size} ${className}`}>
-      <Tag className="display">{title}</Tag>
+      <Tag className="display">{size === "lg" ? popLast(title) : title}</Tag>
       {kicker && <p className="kicker">{kicker}</p>}
     </div>
   );

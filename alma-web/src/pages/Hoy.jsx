@@ -124,6 +124,9 @@ export default function Hoy() {
     <div className="container page hoy">
       <section className="hoy-hero">
         <div className="hoy-face">
+          <span className="sun" aria-hidden="true">
+            <span className="rays" />
+          </span>
           <AlmaFace mood={mood} size={176} />
         </div>
         <div className="hoy-hero-copy">
