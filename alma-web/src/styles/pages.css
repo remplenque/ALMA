@@ -2,30 +2,45 @@
    Inicio: la cara de Alma sobre fondo claro
    ============================================================ */
 
+/* La página mide justo lo que la pantalla: el mostrador queda siempre abajo, entero,
+   y si Alma habla largo lo que se desliza es el texto dentro de su globo. */
+.site-home {
+  height: 100dvh;
+  min-height: 600px;
+}
 .site-home .site-main {
   display: flex;
+  min-height: 0;
 }
-.site-home .header-logo .logo {
-  height: 60px;
+@media (min-width: 981px) {
+  .site-home .header-logo .logo {
+    height: 60px;
+  }
 }
 
 .inicio {
-  --face-size: clamp(230px, min(46vh, 33vw), 470px);
+  --face-size: clamp(170px, min(82cqh, 33vw), 470px);
   flex: 1;
+  min-height: 0;
   width: 100%;
   display: flex;
   flex-direction: column;
-  overflow-x: clip;
+  overflow: clip;
 }
 
 .inicio-stage {
+  container-type: size;
   flex: 1;
+  min-height: 0;
+  /* El sol se corta justo en el borde del mostrador; hacia los lados y arriba queda libre */
+  clip-path: inset(-100px -100vw 0);
   width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   padding: 0 var(--gutter);
   display: grid;
-  grid-template-columns: auto minmax(0, 560px);
+  grid-template-columns: auto minmax(0, 600px);
+  grid-template-rows: minmax(0, 1fr);
   align-items: end;
   justify-content: center;
   gap: 64px;
@@ -130,12 +145,19 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 12px;
-  padding-top: 24px;
+  padding-top: 18px;
   min-width: 0;
+  min-height: 0;
+}
+.inicio-talk > * {
+  flex: none;
 }
 
 .heard {
   align-self: flex-end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin: 0;
   max-width: 90%;
   background: var(--ink);
@@ -162,6 +184,16 @@
   padding: 24px 28px 20px;
   box-shadow: 7px 7px 0 var(--ink);
   min-height: 120px;
+}
+.inicio-talk > .speech {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.3s ease;
+}
+/* Hablando, el globo toma el rosado de Alma */
+.is-talking .speech {
+  box-shadow: 7px 7px 0 var(--pink);
 }
 .speech::before,
 .speech::after {
@@ -190,6 +222,21 @@
 }
 .speech-text {
   display: grid;
+  flex: 0 1 auto;
+  min-height: min(4.4rem, 100%);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pink) transparent;
+  margin-right: -14px;
+  padding-right: 14px;
+}
+/* Hay más texto abajo */
+.speech-text.has-more {
+  mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+}
+.speech.is-long p {
+  font-size: clamp(1.02rem, 1.35vw, 1.2rem);
 }
 .speech-text > p {
   grid-area: 1 / 1;
@@ -210,15 +257,21 @@
   }
 }
 .speech .link-arrow {
-  margin-top: 12px;
+  margin: 0;
   font-size: 1.05rem;
 }
+.speech-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 28px;
+  margin-top: 8px;
+}
 .speech-sign {
-  display: block;
-  text-align: right;
+  margin-left: auto;
   font-size: 1.6rem;
   line-height: 1;
-  margin-top: 4px;
 }
 .speech.is-thinking {
   display: flex;
@@ -336,8 +389,34 @@
   font: 400 1.7rem/1 var(--font-display);
 }
 
+/* Sin espacio de sobra, la mercadería de adorno cede el lugar a lo que dice Alma */
+@container (max-height: 460px) {
+  .goods-idle {
+    display: none;
+  }
+  .goods-order {
+    height: 70px;
+  }
+  .good-item .brand-icon {
+    height: 40px;
+    width: auto;
+  }
+}
+@media (min-width: 981px) and (orientation: landscape) {
+  .is-chatting .goods-idle {
+    display: none;
+  }
+  .inicio-talk {
+    padding-bottom: 20px;
+  }
+  .goods {
+    margin-bottom: -20px;
+  }
+}
+
 /* El mostrador: las preguntas son los carteles de precio */
 .inicio-counter {
+  flex: none;
   position: relative;
   z-index: 1;
   padding: 40px var(--gutter) 24px;
@@ -1304,7 +1383,7 @@
 }
 .inv-row {
   display: grid;
-  grid-template-columns: minmax(220px, 2.2fr) 1fr 0.8fr 0.7fr 1.5fr auto;
+  grid-template-columns: minmax(200px, 2fr) 0.8fr 1fr 1fr 1.2fr 236px;
   gap: 14px;
   align-items: center;
   padding: 12px 8px;
@@ -1904,22 +1983,40 @@
   }
 }
 
+/* Pantallas bajas (notebook, iPad con la barra del navegador) */
+@media (max-height: 800px) {
+  .site-home > .awning {
+    height: 34px;
+    background-size: 57px 34px;
+  }
+  .inicio-counter {
+    padding-top: 34px;
+    padding-bottom: 16px;
+  }
+}
+
 /* Inicio apilado: celular y tablet en vertical */
 @media (max-width: 980px), (orientation: portrait) and (max-width: 1400px) {
+  .site-home {
+    min-height: 664px;
+  }
   .inicio-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     align-items: start;
-    align-content: center;
     justify-items: center;
     gap: 34px;
-    padding-bottom: 22px;
+    padding-bottom: 20px;
   }
   .inicio {
-    --face-size: clamp(180px, 27vh, 420px);
+    --face-size: clamp(120px, 36cqh, 420px);
+  }
+  .inicio.is-chatting {
+    --face-size: clamp(104px, 22cqh, 340px);
   }
   .face-btn {
     margin: 0;
-    padding-top: 18px;
+    padding-top: 14px;
   }
   .face-btn .sun,
   .face-ring {
@@ -1930,11 +2027,12 @@
     display: none;
   }
   .goods-order {
-    margin-bottom: -22px;
+    margin: auto 0 -20px;
   }
   .inicio-talk {
     width: min(640px, 100%);
     padding-top: 0;
+    justify-content: flex-start;
   }
   .inicio-actions {
     justify-content: center;
@@ -1964,6 +2062,12 @@
   }
 }
 
+@media (orientation: portrait) and (min-width: 700px) {
+  .inicio.is-chatting {
+    --face-size: clamp(104px, 27cqh, 340px);
+  }
+}
+
 @media (max-width: 980px) {
   .fn-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1989,7 +2093,7 @@
   .mobile-ticket-bar {
     display: flex;
     position: fixed;
-    left: 110px;
+    left: 16px;
     right: 16px;
     bottom: 16px;
     z-index: 55;
@@ -2095,6 +2199,39 @@
   .inicio-actions .btn-paper svg {
     display: none;
   }
+  .is-chatting .heard:not(.is-live) {
+    display: none;
+  }
+  /* En celular la conversación manda: Alma se achica y sobra el "tócame" (está el botón) */
+  .inicio {
+    --face-size: clamp(96px, 27cqh, 260px);
+  }
+  .inicio.is-chatting,
+  .inicio.is-typing {
+    --face-size: clamp(84px, 20cqh, 200px);
+  }
+  .talk-status.is-idle {
+    display: none;
+  }
+  .inicio-stage {
+    gap: 26px;
+    padding-bottom: 16px;
+  }
+  .speech p {
+    font-size: 1.08rem;
+  }
+  .speech.is-long p {
+    font-size: 1rem;
+    line-height: 1.36;
+  }
+  .goods-order {
+    height: 66px;
+    margin-bottom: -16px;
+  }
+  .good-item .brand-icon {
+    height: 36px;
+    width: auto;
+  }
   .speech {
     padding: 18px 20px 14px;
   }
@@ -2115,6 +2252,21 @@
   .confirm-close {
     flex-direction: column;
     text-align: center;
+  }
+}
+
+/* Celular con la barra del navegador a la vista */
+@media (max-width: 640px) and (max-height: 740px) {
+  .inicio.is-chatting,
+  .inicio.is-typing {
+    --face-size: 74px;
+  }
+  .inicio-counter {
+    padding-top: 28px;
+    padding-bottom: 8px;
+  }
+  .inicio-talk {
+    gap: 9px;
   }
 }
 
@@ -2243,4 +2395,173 @@
 }
 .account-note {
   margin: 16px 0 20px;
+}
+
+/* ---------- compras e inventario editable ---------- */
+.head-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.modal-edit {
+  width: 760px;
+}
+.inv-cost small,
+.lot small {
+  color: var(--ink-mute);
+  font-weight: 700;
+}
+.inv-cost small {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+.inv-cost .cost-guess {
+  color: var(--pink-ink);
+}
+.inv-gain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inv-actions {
+  gap: 8px;
+}
+.inv-stock .stepper {
+  align-self: flex-start;
+}
+.stepper .price-edit {
+  margin: 0;
+  padding: 6px 4px;
+  width: auto;
+  height: auto;
+  white-space: nowrap;
+}
+.stepper .price-edit svg {
+  display: none;
+}
+.stepper .price-form .input {
+  width: 76px;
+  text-align: center;
+}
+.buy-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-weight: 700;
+}
+.buy-note p {
+  margin: 0;
+}
+.buy-note.is-loss {
+  background: var(--pink-wash);
+}
+.lots {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 3px solid var(--ink);
+}
+.lots header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lots h3,
+.lots header p {
+  margin: 0;
+}
+.lots ul,
+.recent-buys ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.lot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1.5px dashed var(--line);
+}
+.lot-edit {
+  display: block;
+}
+.lot.is-empty .lot-info,
+.lot.is-empty .lot-cost {
+  opacity: 0.6;
+}
+.lot-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+.lot-cost {
+  font: 400 1.3rem/1 var(--font-display);
+}
+.lot-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.lot-edit .lot-buttons {
+  margin-top: 12px;
+}
+.lot-warn {
+  color: var(--pink-ink);
+  font-weight: 800;
+}
+.recent-buys button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 100px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 1.5px dashed var(--line);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+.recent-buys button > strong {
+  text-align: right;
+}
+.recent-buys small {
+  color: var(--ink-mute);
+}
+@media (hover: hover) {
+  .recent-buys button:hover {
+    background: var(--paper);
+  }
+}
+@media (max-width: 980px) {
+  .inv-row > .inv-gain::before {
+    flex-basis: 100%;
+  }
+  .inv-row > [data-label] {
+    align-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .head-actions,
+  .head-actions .btn {
+    flex: 1 1 auto;
+  }
+  .lot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .lot > .lot-buttons {
+    grid-column: 1 / -1;
+  }
 }

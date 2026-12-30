@@ -25,6 +25,18 @@ export function kgInput(n) {
   return n.toLocaleString("es-CL", { maximumFractionDigits: 3, useGrouping: false });
 }
 
+// Plata escrita a mano: "1.250", "$1250" o "1 250" son lo mismo. 0 si no hay números.
+export function parseMoney(text) {
+  return Number(String(text).replace(/\D/g, "")) || 0;
+}
+
+// Cantidad escrita a mano: kilos con coma o punto; unidades siempre enteras. NaN si no se entiende.
+export function parseQty(text, unit) {
+  if (unit === "kg") return round3(parseKg(text));
+  // "1.200" son mil doscientos; "3,5" unidades se redondea.
+  return Math.round(parseFloat(String(text).replace(/[.\s](?=\d{3}\b)/g, "").replace(",", ".")));
+}
+
 export function pct(n, digits = 0) {
   return `${(n * 100).toFixed(digits).replace(".", ",")}%`;
 }

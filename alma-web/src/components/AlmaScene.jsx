@@ -62,6 +62,33 @@ export function Words({ text }) {
   );
 }
 
+// Lo que dice Alma. Si no cabe entero se desliza dentro del globo, y el borde se desvanece para que se note.
+export function SpeechText({ children }) {
+  const ref = useRef(null);
+  const [more, setMore] = useState(false);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    const check = () => {
+      setScrolls(el.scrollHeight - el.clientHeight > 4);
+      setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    };
+    check();
+    const watch = new ResizeObserver(check);
+    watch.observe(el);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      watch.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, []);
+  return (
+    <div className={`speech-text ${more ? "has-more" : ""}`} ref={ref} tabIndex={scrolls ? 0 : undefined}>
+      {children}
+    </div>
+  );
+}
+
 // Alma detrás del mostrador, con los rayos de la portada girando lento a su espalda.
 export function AlmaStage({ mood, listening, speaking, onTalk }) {
   const ref = useRef(null);

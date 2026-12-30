@@ -3,6 +3,7 @@
 // el mismo estado que usan las pantallas (productos, ventas, fiados, caja, cierres).
 // Si el chat no está configurado o falla, Inicio cae al cerebro local de alma.js.
 import { canonical } from "./barcode.js";
+import { withLots } from "./compras.js";
 import { clp, itemLabel, normalize, pct, qtyLabel, round3, timeLabel } from "./format.js";
 import { RESERVE_RATE, dayStats, fiadoSummary, lowStock, margin, oldestDebtDays, peakHour, priceSuggestions, suggestedOrder, totalUntil, vecinoBalance } from "./metrics.js";
 import { STORE, hourNow } from "../data/seed.js";
@@ -59,8 +60,9 @@ const productView = (p) => ({
   nombre: p.name,
   categoria: p.category,
   precio: p.price,
-  costo: p.cost,
-  ganancia_por_unidad: p.price - p.cost,
+  costo_ultima_compra: Math.round(p.cost),
+  ...(p.costGuess ? { aviso_costo: "Es un costo estimado: el dueño aún no anota cuánto paga" } : {}),
+  ganancia_por_unidad: Math.round(p.price - p.cost),
   margen: pct(margin(p)),
   stock: p.stock,
   stock_minimo: p.minStock,
@@ -68,6 +70,14 @@ const productView = (p) => ({
   rotacion: p.speed,
   bajo_stock: p.stock <= p.minStock,
   ...(p.barcode ? { codigo_barras: p.barcode } : {}),
+});
+
+const purchaseView = (l) => ({
+  fecha: l.ts ? new Date(l.ts).toLocaleDateString("es-CL") : "mercadería inicial",
+  costo_por_unidad: Math.round(l.cost),
+  cantidad: l.qty,
+  quedan: l.left,
+  proveedor: l.supplier || undefined,
 });
 
 const saleView = (s, vecinos) => ({
@@ -89,7 +99,10 @@ function runTool(name, args, ctx, out) {
       let list = state.products;
       if (q) list = list.filter((p) => normalize(`${p.name} ${p.category} ${p.aliases.join(" ")}`).includes(q));
       if (args.solo_bajo_stock) list = lowStock(list);
-      return { total_productos: state.products.length, productos: list.map(productView) };
+      return { total_productos: state.products.length, productos: list.map((p) => ({
+          ...productView(p),
+          ...(list.length <= 5 ? { compras: withLots(p).lots.slice(-6).map(purchaseView) } : {}),
+        })) };
     }
 
     case "resumen_del_dia": {
@@ -189,8 +202,18 @@ function runTool(name, args, ctx, out) {
       if (f.error) return f;
       const qty = Number(args.cantidad);
       if (!(qty > 0)) return { error: "Cantidad inválida" };
-      actions.restock(f.product.id, qty);
-      return { producto: f.product.name, sumado: qty, stock_nuevo: round3(f.product.stock + qty) };
+      const cost = Number(args.costo_por_unidad) > 0 ? Number(args.costo_por_unidad) : null;
+      const price = Math.round(Number(args.precio_venta)) > 0 ? Math.round(Number(args.precio_venta)) : undefined;
+      actions.buy(f.product.id, { qty, cost: cost ?? f.product.cost, supplier: String(args.proveedor || "").slice(0, 60) }, price);
+      return {
+        producto: f.product.name,
+        sumado: qty,
+        stock_nuevo: round3(f.product.stock + qty),
+        costo_por_unidad: Math.round(cost ?? f.product.cost),
+        costo_anterior: Math.round(f.product.cost),
+        precio_venta: price ?? f.product.price,
+        ...(cost ? {} : { aviso: "No dijo a cuánto la compró: quedó con el costo de la última compra. Pregúntale si pagó lo mismo; se corrige en Inventario, sin volver a sumar." }),
+      };
     }
 
     case "cambiar_precio": {
@@ -199,7 +222,7 @@ function runTool(name, args, ctx, out) {
       const price = Math.round(Number(args.precio));
       if (!(price > 0)) return { error: "Precio inválido" };
       actions.updateProduct(f.product.id, { price });
-      return { producto: f.product.name, precio_anterior: f.product.price, precio_nuevo: price, ganancia_por_unidad: price - f.product.cost };
+      return { producto: f.product.name, precio_anterior: f.product.price, precio_nuevo: price, ganancia_por_unidad: Math.round(price - f.product.cost) };
     }
 
     case "anotar_fiado":

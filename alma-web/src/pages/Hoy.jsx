@@ -69,15 +69,9 @@ export default function Hoy() {
       title: `Encarga ${p.name}`,
       text: `Quedan ${qtyLabel(p.stock, p.unit)} y se vende ${p.speed}. Con ${qtyLabel(suggestedOrder(p), p.unit)} cubres tres días.`,
       action: (
-        <button
-          className="btn btn-sm btn-pink"
-          onClick={() => {
-            actions.restock(p.id, suggestedOrder(p));
-            toast(`Pedido anotado: +${qtyLabel(suggestedOrder(p), p.unit)} de ${p.name}.`, "happy");
-          }}
-        >
-          Encargar
-        </button>
+        <Link className="btn btn-sm btn-pink" to={`/inventario?compra=${p.id}&cantidad=${suggestedOrder(p)}`}>
+          Anotar compra
+        </Link>
       ),
     })),
     ...suggestions.slice(0, 2).map((s) => ({

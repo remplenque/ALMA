@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
-import { BellRinging, List, SignOut, SpeakerHigh, SpeakerSlash, UserCircle, X } from "@phosphor-icons/react";
+import { BellRinging, SignOut, SpeakerHigh, SpeakerSlash, UserCircle } from "@phosphor-icons/react";
 import AlmaLive from "./AlmaLive.jsx";
 import Push from "./Push.jsx";
 import Intro, { introSeen, markIntroSeen } from "./Intro.jsx";
@@ -66,14 +66,10 @@ function AccountModal({ open, onClose }) {
   );
 }
 
-function Header({ home }) {
+function Header() {
   const { state, actions, store } = useStore();
-  const [open, setOpen] = useState(false);
   const [account, setAccount] = useState(false);
-  const location = useLocation();
   const now = useClock();
-
-  useEffect(() => setOpen(false), [location.pathname]);
 
   return (
     <header className="site-header">
@@ -82,16 +78,14 @@ function Header({ home }) {
           <Logo />
         </Link>
 
-        {!home && (
-          <nav className={`main-nav ${open ? "is-open" : ""}`} aria-label="Funciones">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end} className="nav-link">
-                <BrandIcon name={n.icon} size={28} />
-                <span>{n.label}</span>
-              </NavLink>
-            ))}
-          </nav>
-        )}
+        <nav className="main-nav" aria-label="Funciones">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.end} className="nav-link">
+              <BrandIcon name={n.icon} size={28} />
+              <span>{n.label}</span>
+            </NavLink>
+          ))}
+        </nav>
 
         <div className="header-side">
           <Link to="/cierre" className="store-status" title={state.dayOpen ? "Mostrador abierto" : "Día cerrado"}>
@@ -125,11 +119,6 @@ function Header({ home }) {
           <button className="icon-btn" onClick={() => setAccount(true)} aria-label="Tu cuenta" title={`Cuenta: ${store.name}`}>
             <UserCircle size={24} weight="bold" />
           </button>
-          {!home && (
-            <button className="icon-btn menu-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menú">
-              {open ? <X size={24} weight="bold" /> : <List size={24} weight="bold" />}
-            </button>
-          )}
         </div>
       </div>
       <AccountModal open={account} onClose={() => setAccount(false)} />
@@ -202,7 +191,7 @@ export default function Layout() {
       <a href="#contenido" className="skip-link">
         Saltar al contenido
       </a>
-      <Header home={home} />
+      <Header />
       <div className="awning" aria-hidden="true" />
       <Push />
       <main id="contenido" className="site-main">

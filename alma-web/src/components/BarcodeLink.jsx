@@ -3,10 +3,9 @@ import { Barcode } from "@phosphor-icons/react";
 import { CATEGORIES } from "../data/seed.js";
 import { useStore, useToast } from "../lib/store.jsx";
 import { lookupBarcode, suggestOwn } from "../lib/lookup.js";
-import { normalize } from "../lib/format.js";
+import { normalize, parseMoney, parseQty } from "../lib/format.js";
 import { say } from "../lib/voice.js";
 
-const num = (v) => Number(String(v).replace(/[^\d.,]/g, "").replace(",", ".")) || 0;
 
 // Un código que Alma no conoce: lo busca en la base pública de productos y deja
 // crear el producto con sus datos, o vincularlo a uno que ya está en la vitrina.
@@ -17,7 +16,7 @@ export default function BarcodeLink({ code, addToCart = false, onDone, onCancel 
   const [info, setInfo] = useState(null);
   const [mode, setMode] = useState("mine"); // mine | new
   const [id, setId] = useState("");
-  const [form, setForm] = useState({ name: "", category: "Abarrotes", price: "", stock: "" });
+  const [form, setForm] = useState({ name: "", category: "Abarrotes", price: "", cost: "", stock: "" });
 
   useEffect(() => {
     let alive = true;
@@ -25,7 +24,7 @@ export default function BarcodeLink({ code, addToCart = false, onDone, onCancel 
     setInfo(null);
     setId("");
     setMode("mine");
-    setForm({ name: "", category: "Abarrotes", price: "", stock: "" });
+    setForm({ name: "", category: "Abarrotes", price: "", cost: "", stock: "" });
     lookupBarcode(code)
       .then((found) => {
         if (!alive) return;
@@ -54,7 +53,7 @@ export default function BarcodeLink({ code, addToCart = false, onDone, onCancel 
   const sorted = [...state.products].sort((a, b) => Number(Boolean(a.barcode)) - Number(Boolean(b.barcode)) || a.name.localeCompare(b.name, "es"));
   const target = state.products.find((p) => p.id === id);
   const suggested = info ? suggestOwn(info, state.products) : null;
-  const newOk = form.name.trim() && num(form.price) > 0;
+  const newOk = form.name.trim() && parseMoney(form.price) > 0;
 
   function linkExisting() {
     if (!target) return;
@@ -69,13 +68,15 @@ export default function BarcodeLink({ code, addToCart = false, onDone, onCancel 
   function createNew() {
     if (!newOk) return;
     const name = form.name.trim();
-    const price = num(form.price);
-    const stock = num(form.stock);
+    const price = parseMoney(form.price);
+    const cost = parseMoney(form.cost);
+    const stock = Math.max(0, parseQty(form.stock, "u") || 0);
     const created = actions.addProduct({
       name,
       category: form.category,
       price,
-      cost: Math.round(price * 0.7),
+      cost: cost || Math.round(price * 0.7),
+      ...(cost ? {} : { costGuess: true }),
       stock,
       minStock: 4,
       unit: "u",
@@ -171,6 +172,10 @@ export default function BarcodeLink({ code, addToCart = false, onDone, onCancel 
                 <label className="field">
                   <span className="field-label">¿Cuánto lo vendes?</span>
                   <input className="input input-sm" inputMode="numeric" value={form.price} onChange={set("price")} placeholder="$" aria-label="Precio de venta" />
+                </label>
+                <label className="field">
+                  <span className="field-label">¿Cuánto te cuesta?</span>
+                  <input className="input input-sm" inputMode="numeric" value={form.cost} onChange={set("cost")} placeholder="$ (opcional)" aria-label="Costo" />
                 </label>
                 <label className="field">
                   <span className="field-label">¿Cuántos tienes?</span>

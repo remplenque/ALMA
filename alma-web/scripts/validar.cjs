@@ -64,7 +64,7 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   }));
   ok('R3 Inicio muestra la cara de Alma', home.face);
   ok('R3 Fondo claro', home.bg === 'rgb(247, 238, 238)', home.bg);
-  ok('R3 Inicio sin menú de funciones a la vista (solo la cara)', !home.nav);
+  ok('R3 Inicio con el menú siempre a la vista', home.nav);
   ok('R3 Tocar la cara = hablarle', home.talkLabel === 'Hablar con Alma', home.talkLabel);
   await page.click('text=Ver funciones');
   const tiles = await page.$$eval('.fn-tile strong', els => els.map(e => e.innerText));
@@ -153,6 +153,19 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
   await page.waitForTimeout(150);
   const plus = await stockOf();
   ok('R4 Se pueden añadir unidades', plus === after + 1, `${after} → ${plus}`);
+
+  // Cada compra guarda su propio costo; al vender sale primero la más antigua
+  await page.goto(BASE + '/inventario', { waitUntil: 'networkidle' });
+  await page.click('[aria-label="Anotar compra de Salsa de Tomate 200 g"]');
+  const buyField = (label) => page.locator('dialog[open] .field', { hasText: label }).locator('input').first();
+  await buyField('Cuántos llegaron').fill('10');
+  await buyField('O el total pagado').fill('4.500');
+  await page.click('dialog[open] >> text=Guardar compra');
+  await page.waitForTimeout(200);
+  const salsa = await page.evaluate(() => JSON.parse(localStorage.getItem('alma:v1')).products.find(p => p.id === 'p15'));
+  ok('R4 Cada compra se guarda aparte con su costo', salsa.lots.length === 2 && salsa.lots[0].cost === 390 && salsa.lots[1].cost === 450 && salsa.cost === 450, salsa.lots.map(l => `${l.left} u a $${l.cost}`).join(' + '));
+  const fifo = await page.evaluate(async (p) => { const { take } = await import('/src/lib/compras.js'); const r = take(p, p.lots[0].left + 3); return { spent: r.spent, want: p.lots[0].left * 390 + 3 * 450, left: r.product.stock }; }, salsa);
+  ok('R4 La ganancia usa lo que costó cada unidad', fifo.spent === fifo.want && fifo.left === 7, `$${fifo.spent}`);
 
   // Productos a granel: peso exacto escrito con números
   await page.goto(BASE + '/vender', { waitUntil: 'networkidle' });
@@ -300,6 +313,19 @@ const clp = (s) => Number(String(s).replace(/\D/g, ''));
     await enterDemo();
     return sw;
   };
+  // El menú está a la vista en todas las pantallas y tamaños, también al bajar
+  const noMenu = [];
+  for (const w of [1280, 1024, 820, 375]) {
+    await page.setViewportSize({ width: w, height: 760 });
+    for (const r of routes) {
+      await page.goto(BASE + r, { waitUntil: 'networkidle' });
+      await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+      const seen = await page.$$eval('.main-nav .nav-link', els => els.filter(e => { const b = e.getBoundingClientRect(); return b.width > 20 && b.top >= 0 && b.bottom <= 140; }).length);
+      if (seen !== 6) noMenu.push(`${r} a ${w}px (${seen})`);
+    }
+  }
+  ok('Menú siempre visible en todas las pantallas', noMenu.length === 0, noMenu.join(', '));
+
   for (const [w, h, name] of [[1366, 1024, 'iPad 13" horizontal'], [1024, 1366, 'iPad vertical'], [390, 844, 'celular']]) {
     await page.setViewportSize({ width: w, height: h });
     const bad = [];

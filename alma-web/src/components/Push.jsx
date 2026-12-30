@@ -27,12 +27,12 @@ function buildPushes(state) {
       id: "stock",
       mood: "surprised",
       title: low.id === "p2" ? "Se está acabando el pan" : `Se está acabando: ${low.name}`,
-      body: low.id === "p2" ? `Quedan ${left} de ${low.name} y viene la hora de la once. ¿Te encargo ${order} al proveedor?` : `Quedan ${left}. ¿Te encargo ${order} al proveedor?`,
+      body: low.id === "p2" ? `Quedan ${left} de ${low.name} y viene la hora de la once. Yo pediría ${order}.` : `Quedan ${left}. Yo pediría ${order}.`,
       speech:
         low.id === "p2"
-          ? `Oye, se nos está acabando la hallulla: quedan solo ${left} y ya viene la once. ¿Te encargo ${order} al tiro?`
-          : `Oye, se está acabando ${low.name}: quedan solo ${left}. ¿Te encargo ${order} al tiro?`,
-      primary: { label: `Encargar ${order}`, run: (a) => a.restock(low.id, qty), done: `Listo, encargué ${order} de ${low.name}.` },
+          ? `Oye, se nos está acabando la hallulla: quedan solo ${left} y ya viene la once. Yo pediría ${order} al tiro.`
+          : `Oye, se está acabando ${low.name}: quedan solo ${left}. Yo pediría ${order} al tiro.`,
+      primary: { label: `Anotar compra`, run: (a, go) => go(`/inventario?compra=${low.id}&cantidad=${qty}`) },
     });
   }
 

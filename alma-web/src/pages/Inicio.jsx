@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowRight, Keyboard, Microphone, MicrophoneSlash, PaperPlaneRight, SquaresFour, X } from "@phosphor-icons/react";
-import { AlmaStage, CounterGoods, Words, useIdleGesture, useTicker } from "../components/AlmaScene.jsx";
+import { AlmaStage, CounterGoods, SpeechText, Words, useIdleGesture, useTicker } from "../components/AlmaScene.jsx";
 import { BrandIcon } from "../components/Brand.jsx";
 import { Wave } from "../components/Tienda.jsx";
 import { useStore } from "../lib/store.jsx";
@@ -129,17 +129,17 @@ export default function Inicio() {
   const status = mic.listening ? "Te escucho… tócame de nuevo cuando termines" : thinking ? "Déjame ver tus números…" : homeSpeaking ? "" : "Tócame para hablar";
 
   return (
-    <div className="inicio">
+    <div className={`inicio ${fresh ? "" : "is-chatting"} ${homeSpeaking ? "is-talking" : ""} ${typing ? "is-typing" : ""}`}>
       <div className="inicio-stage">
         <AlmaStage mood={mood} listening={mic.listening} speaking={homeSpeaking} onTalk={talk} />
 
         <div className="inicio-talk">
           {(mic.listening ? mic.partial : heard) && (
-            <p className="heard">
+            <p className={`heard ${mic.listening ? "is-live" : ""}`}>
               <span>Tú</span> {mic.listening ? mic.partial : heard}
             </p>
           )}
-          <div className={`speech ${thinking ? "is-thinking" : ""}`} aria-live={fresh ? "off" : "polite"}>
+          <div className={`speech ${thinking ? "is-thinking" : ""} ${line.length > 150 ? "is-long" : ""}`} aria-live={fresh ? "off" : "polite"}>
             {thinking ? (
               <span className="typing" aria-label="Alma está pensando">
                 <i />
@@ -148,23 +148,28 @@ export default function Inicio() {
               </span>
             ) : (
               <>
-                <div className="speech-text">
+                <SpeechText key={fresh ? "fresh" : line}>
                   {fresh && <p className="speech-size" aria-hidden="true">{bubble.text}</p>}
                   <Words text={line} />
-                </div>
-                {bubble.link && (
-                  <button className="link-arrow" onClick={() => navigate(bubble.link.to)}>
-                    {bubble.link.label} <ArrowRight size={16} weight="bold" />
-                  </button>
-                )}
+                </SpeechText>
               </>
             )}
-            <span className="script speech-sign">—Alma</span>
+            <div className="speech-foot">
+              {homeSpeaking && <Wave bars={9} />}
+              {bubble.link && !thinking && !fresh && (
+                <button className="link-arrow" onClick={() => navigate(bubble.link.to)}>
+                  {bubble.link.label} <ArrowRight size={16} weight="bold" />
+                </button>
+              )}
+              <span className="script speech-sign">—Alma</span>
+            </div>
           </div>
-          <p className="talk-status">
-            {(mic.listening || homeSpeaking) && <Wave bars={7} />}
-            {status}
-          </p>
+          {status && (
+            <p className={`talk-status ${mic.listening || thinking ? "" : "is-idle"}`}>
+              {mic.listening && <Wave bars={7} />}
+              {status}
+            </p>
+          )}
 
           <div className="inicio-actions">
             <button className={`btn btn-lg ${mic.listening ? "btn-ink" : "btn-pink"}`} onClick={talk}>
@@ -188,6 +193,8 @@ export default function Inicio() {
                 e.preventDefault();
                 unlockAudio();
                 reply(text);
+                // En pantallas chicas, el campo se guarda para dejarle el espacio a la respuesta.
+                if (matchMedia("(max-width: 980px), (max-height: 700px)").matches) setTyping(false);
               }}
             >
               <input className="input" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Escríbele a Alma…" aria-label="Mensaje para Alma" />

@@ -58,7 +58,18 @@ export const TOOLS = [
     },
     ["productos"]
   ),
-  fn("reponer_stock", "Suma unidades (o kilos) al stock de un producto cuando llega mercadería.", { producto: str("Nombre o alias"), cantidad: num("Cantidad que llegó") }, ["producto", "cantidad"]),
+  fn(
+    "reponer_stock",
+    "Anota una compra de mercadería que llegó: suma al stock y guarda lo que se pagó esa vez. Cada compra tiene su propio costo. Si el dueño no dijo a cuánto la compró, pregúntaselo antes de anotar.",
+    {
+      producto: str("Nombre o alias"),
+      cantidad: num("Unidades (o kilos) que llegaron"),
+      costo_por_unidad: num("Lo que pagó por cada unidad o kilo, en pesos. Si dio el total, divídelo por la cantidad"),
+      proveedor: str("A quién se la compró (opcional)"),
+      precio_venta: num("Nuevo precio de venta, solo si el dueño pide cambiarlo"),
+    },
+    ["producto", "cantidad"]
+  ),
   fn("cambiar_precio", "Cambia el precio de venta de un producto.", { producto: str("Nombre o alias"), precio: num("Nuevo precio en pesos chilenos") }, ["producto", "precio"]),
   fn("anotar_fiado", "Anota una deuda nueva en el cuaderno de un vecino.", { vecino: str("Nombre del vecino"), monto: num("Monto en pesos"), detalle: str("Qué se llevó (opcional)") }, ["vecino", "monto"]),
   fn("registrar_abono", "Registra un abono o pago de un vecino en el cuaderno. Para saldar todo usa su saldo completo.", { vecino: str("Nombre del vecino"), monto: num("Monto en pesos") }, ["vecino", "monto"]),
