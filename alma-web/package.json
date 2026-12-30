@@ -12,6 +12,10 @@
     "probar-voz": "node scripts/probar-voz.mjs",
     "cf:dev": "npm run build && wrangler dev --local",
     "deploy": "npm run build && wrangler deploy",
+    "build:portada": "vite build --mode portada",
+    "ver:portada": "npm run build:portada && wrangler dev --local --config wrangler.portada.jsonc",
+    "deploy:portada": "npm run build:portada && wrangler deploy --config wrangler.portada.jsonc",
+    "test:portada": "node scripts/portada.cjs",
     "test:cuentas": "node scripts/cuentas.mjs",
     "test:acceso": "node scripts/acceso.mjs",
     "test:seguridad": "node scripts/seguridad.mjs"

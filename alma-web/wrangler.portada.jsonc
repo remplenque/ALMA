@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Solo la portada, en soyalma.cl. La app completa usa wrangler.jsonc.
+  "name": "alma-portada",
+  "compatibility_date": "2026-01-15",
+  "routes": [{ "pattern": "soyalma.cl", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist-portada",
+    "not_found_handling": "single-page-application"
+  }
+}

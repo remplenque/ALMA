@@ -36,7 +36,7 @@ function Page({ title, children }) {
 export function Privacy() {
   return (
     <Page title="Política de privacidad">
-      <p>Alma es una asistente para almacenes de barrio. Aquí te contamos qué datos usa este sitio, a dónde van y cómo pedirnos lo que necesites. El responsable es el equipo de Alma, y nos escribes a <Mail />.</p>
+      <p>Alma es una asistente para almacenes de barrio. Aquí te contamos qué datos usa, a dónde van y cómo pedirnos lo que necesites. El responsable es el equipo de Alma, y nos escribes a <Mail />.</p>
 
       <h2>Lo que guardamos nosotros</h2>
       <p>Para que puedas entrar guardamos tu nombre, el de tu almacén, tu correo, tu contraseña cifrada (no la podemos leer), la fecha en que se creó la cuenta y la última vez que entraste. También contamos por unos minutos los intentos fallidos de entrar, para frenar a quien trate de adivinar una clave. Todo está en una base de datos de <Out href="https://neon.com/privacy-policy">Neon</Out>. La sesión usa una cookie necesaria para mantenerla abierta.</p>

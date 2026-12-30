@@ -1,3 +1,4 @@
+import { cpSync } from "node:fs";
 import { Readable } from "node:stream";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
@@ -35,12 +36,26 @@ function almaApiDev(env) {
   };
 }
 
+// "vite build --mode portada" deja en dist-portada solo la portada, para soyalma.cl.
+function onlyLanding() {
+  return {
+    name: "alma-portada",
+    transformIndexHtml: { order: "pre", handler: (html) => html.replace("/src/main.jsx", "/src/portada.jsx") },
+    closeBundle() {
+      cpSync("public/brand", "dist-portada/brand", { recursive: true });
+      cpSync("portada/_headers", "dist-portada/_headers");
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   // HTTPS=1 para probar cámara y micrófono desde el iPad en la red local.
   const https = process.env.HTTPS === "1";
+  const landing = mode === "portada";
   return {
-    plugins: [react(), almaApiDev(env), ...(https ? [basicSsl()] : [])],
+    ...(landing ? { build: { outDir: "dist-portada", copyPublicDir: false } } : {}),
+    plugins: [react(), landing ? onlyLanding() : almaApiDev(env), ...(https ? [basicSsl()] : [])],
     server: { host: https ? true : undefined },
   };
 });

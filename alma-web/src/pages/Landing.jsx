@@ -8,7 +8,8 @@ import { EMAIL, MAILTO } from "../lib/contacto.js";
 
 // La portada sigue el guion del reel: el almacén de día, la noche en que nada cuadra,
 // Alma que ofrece una mano, lo que hace, y cuánto cuesta.
-export default function Landing() {
+// En soyalma.cl va sin "Iniciar sesión" (login={false}): ahí no está la app.
+export default function Landing({ login = true }) {
   useEffect(preloadFaces, []);
 
   return (
@@ -18,7 +19,7 @@ export default function Landing() {
         <nav aria-label="Principal">
           <a href="#funciones">Cómo funciona</a>
           <a href="#precio">Precio</a>
-          <Link to="/login">Iniciar sesión</Link>
+          {login && <Link to="/login">Iniciar sesión</Link>}
           <a className="sign" href={MAILTO}>Pedir demo</a>
         </nav>
       </header>
@@ -34,7 +35,7 @@ export default function Landing() {
         <a href={MAILTO}>{EMAIL}</a>
         <Link to="/privacidad">Privacidad</Link>
         <Link to="/terminos">Términos</Link>
-        <Link to="/login">Iniciar sesión</Link>
+        {login && <Link to="/login">Iniciar sesión</Link>}
       </footer>
     </main>
   );

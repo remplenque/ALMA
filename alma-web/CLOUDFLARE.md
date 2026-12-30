@@ -2,6 +2,8 @@
 
 Guía de principio a fin para dejar Alma en **https://soyalma.cl** con Cloudflare Workers. Está pensada para hacerse en orden: cada paso termina con una comprobación, y no conviene seguir si no pasa.
 
+> **Primero va solo la portada:** para eso sigue [PORTADA.md](PORTADA.md), que es más corto. Esta guía es para cuando se quiera la app completa en el dominio.
+
 **Estado al 29 de diciembre de 2026**
 
 | | |
@@ -172,7 +174,7 @@ BASE_URL=https://soyalma.cl CHROME_PATH=/ruta/a/chrome npm run test:acceso
 
 En el iPad del mostrador y en un celular:
 
-- [ ] Crear cuenta, cerrar sesión y volver a entrar.
+- [ ] Entrar con una cuenta demo, cerrar sesión y volver a entrar.
 - [ ] Conversar con el micrófono y oír la respuesta.
 - [ ] Vender con la cámara y leer un código de barras.
 - [ ] Leer un código que Alma no conozca (consulta Open Food Facts).
@@ -183,7 +185,7 @@ En el iPad del mostrador y en un celular:
 
 Cuando soyalma.cl lleve unos días bien:
 
-1. Avisa a quien haya creado una cuenta en la dirección de Vercel. Las cuentas viven en el navegador y **no pasan al dominio nuevo**: hay que crearlas otra vez.
+1. Avisa a los locales. Con la misma `DATABASE_URL`, sus cuentas sirven en el dominio nuevo, pero el inventario, las ventas y los fiados viven en el navegador y **no pasan**.
 2. Quita las claves de Vercel (Settings → Environment Variables), vuelve a desplegar y revoca las claves antiguas en OpenRouter y ElevenLabs.
 3. Decide si esa dirección redirige a soyalma.cl o se elimina.
 
@@ -209,10 +211,8 @@ Cuando soyalma.cl lleve unos días bien:
 
 Publicar en Cloudflare deja lista la portada y la demo. **No** resuelve esto:
 
-- [ ] **Ventas que se pierden:** si no se cierra el día, al siguiente se borran y aparecen ventas de ejemplo (`src/lib/store.jsx`, `loadState`).
-- [ ] **Datos falsos en cuentas nuevas:** parten con ventas, productos y vecinos de ejemplo, y los promedios son inventados.
-- [ ] **Cuentas de verdad:** hoy viven en el navegador, la clave se puede saltar y no hay respaldo ni recuperación. Hace falta un servidor con base de datos (en Cloudflare sería D1, o un servicio como Supabase). Con sesiones reales, los límites pasan de ser por IP a ser por cuenta.
-- [ ] **“Reiniciar datos”** borra todo sin preguntar, y no hay forma de anular una venta.
+- [ ] **Datos en el servidor:** las cuentas ya están en Postgres, pero el inventario, las ventas y los fiados viven en cada navegador, sin respaldo.
+- [ ] No hay forma de anular una venta.
 - [ ] **SII:** la “boleta” de Alma no es un documento tributario.
 - [ ] **Revisión legal** de `/privacidad` y `/terminos`: falta la razón social y el RUT del responsable, y que un abogado los revise frente a la Ley 21.719.
 - [ ] **Respuesta a errores:** monitoreo con alertas y pruebas automáticas en GitHub.
